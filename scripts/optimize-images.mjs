@@ -6,7 +6,7 @@ import sharp from 'sharp';
 
 const WIDTHS = [480, 960, 1440];
 const PHOTO = /^(hero|okc|about|service)-.*\.jpg$/;
-const COPY = /^(logo-512|logo-transparent|favicon-.*|apple-touch-icon|og-social-card)\.(png|jpg)$/;
+const COPY = /^(logo-512|favicon-.*|apple-touch-icon|og-social-card)\.(png|jpg)$/;
 
 const [src, out] = process.argv.slice(2);
 if (!src || !out) {

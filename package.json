@@ -17,7 +17,6 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run audit",
     "db:migrate:local": "wrangler d1 migrations apply aac-appointments --local",
     "db:migrate:remote": "wrangler d1 migrations apply aac-appointments --remote",
-    "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts",
     "audit": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
