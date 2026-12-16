@@ -10,6 +10,7 @@
     ],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
@@ -27,12 +28,7 @@
     "tests/unit",
     "scripts",
     "src/shared",
-    "src/client/estimate/wizard.ts",
-    "src/client/estimate/submit.ts",
-    "src/client/routing/routes.ts",
-    "src/client/prefs/resolveLanguage.ts",
-    "src/client/admin/api.ts",
-    "src/client/admin/format.ts",
-    "src/client/estimate/useTurnstile.ts"
+    "src/client",
+    "src/vite-env.d.ts"
   ]
 }
