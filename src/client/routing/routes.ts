@@ -1,34 +1,99 @@
 import { isUuid } from '../../shared/admin';
+import type { Language } from '../../shared/appointment';
+import { normalizePath, pagePath, parsePagePath, pathLanguage, swapPathLanguage, type PublicPage } from '../../shared/pages';
 import { isServiceId, type ServiceId } from '../../shared/services';
 
 export type AppRoute =
-  | { readonly name: 'home' }
-  | { readonly name: 'estimate'; readonly service: ServiceId | null }
+  | { readonly name: 'home'; readonly language: Language }
+  | { readonly name: 'estimate'; readonly language: Language; readonly service: ServiceId | null }
+  | { readonly name: 'service'; readonly language: Language; readonly service: ServiceId }
   | { readonly name: 'admin' }
   | { readonly name: 'admin_request'; readonly id: string }
-  | { readonly name: 'not_found' };
+  | { readonly name: 'not_found'; readonly language: Language };
 
-export const ESTIMATE_PATH = '/estimate';
 export const ADMIN_PATH = '/admin';
 const ADMIN_REQUEST_PREFIX = `${ADMIN_PATH}/requests/`;
 
-/** Pure: URL → screen. */
+/** Pure: URL → screen. The path decides the language of every public screen. */
 export const parseRoute = (pathname: string, search: string): AppRoute => {
-  const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  if (path === '/' || path === '') return { name: 'home' };
-  if (path === ESTIMATE_PATH) {
-    const service = new URLSearchParams(search).get('service');
-    return { name: 'estimate', service: isServiceId(service) ? service : null };
-  }
+  const path = normalizePath(pathname);
   if (path === ADMIN_PATH) return { name: 'admin' };
   if (path.startsWith(ADMIN_REQUEST_PREFIX)) {
     const id = path.slice(ADMIN_REQUEST_PREFIX.length);
     if (isUuid(id)) return { name: 'admin_request', id };
   }
-  return { name: 'not_found' };
+  const match = parsePagePath(path);
+  if (!match) return { name: 'not_found', language: pathLanguage(path) };
+  const { page, language } = match;
+  switch (page.kind) {
+    case 'home':
+      return { name: 'home', language };
+    case 'estimate': {
+      const service = new URLSearchParams(search).get('service');
+      return { name: 'estimate', language, service: isServiceId(service) ? service : null };
+    }
+    case 'service':
+      return { name: 'service', language, service: page.service };
+  }
+};
+
+/** Pure: the language a screen is in, or null for the owner dashboard (it keeps its own choice). */
+export const routeLanguage = (route: AppRoute): Language | null =>
+  route.name === 'admin' || route.name === 'admin_request' ? null : route.language;
+
+/** Pure: the public page a route shows, if any. */
+export const routePage = (route: AppRoute): PublicPage | null => {
+  switch (route.name) {
+    case 'home':
+      return { kind: 'home' };
+    case 'estimate':
+      return { kind: 'estimate' };
+    case 'service':
+      return { kind: 'service', service: route.service };
+    default:
+      return null;
+  }
+};
+
+/**
+ * Pure: the path of the same screen in another language ("/services/tile" → "/es/servicios/azulejo").
+ * Null for the owner dashboard, which has one URL for both languages.
+ */
+export const alternatePath = (route: AppRoute, pathname: string, language: Language): string | null => {
+  if (routeLanguage(route) === null) return null;
+  const page = routePage(route);
+  return page ? pagePath(page, language) : swapPathLanguage(pathname, language);
+};
+
+export const homeHref = (language: Language): string => pagePath({ kind: 'home' }, language);
+
+export const serviceHref = (language: Language, service: ServiceId): string => pagePath({ kind: 'service', service }, language);
+
+export const estimateHref = (language: Language, service?: ServiceId): string => {
+  const path = pagePath({ kind: 'estimate' }, language);
+  return service ? `${path}?service=${service}` : path;
 };
 
 export const adminRequestHref = (id: string): string => `${ADMIN_REQUEST_PREFIX}${id}`;
 
-export const estimateHref = (service?: ServiceId): string =>
-  service ? `${ESTIMATE_PATH}?service=${service}` : ESTIMATE_PATH;
+const asLanguage = (value: string | null): Language | null => (value === 'en' || value === 'es' ? value : null);
+
+/**
+ * Pure: where a page load should end up, given an old `?lang=` link and the saved choice.
+ * `?lang=` wins, then the visitor's saved choice; otherwise the URL's own language stays.
+ * Returns the path + query to use (same path: just tidy the URL; other path: load that page),
+ * or null when the URL is already right. The owner dashboard reads `?lang=` itself.
+ */
+export const languageRedirect = (input: { readonly pathname: string; readonly search: string; readonly stored: string | null }): string | null => {
+  const route = parseRoute(input.pathname, input.search);
+  const current = routeLanguage(route);
+  if (current === null) return null;
+  const params = new URLSearchParams(input.search);
+  const asked = asLanguage(params.get('lang'));
+  params.delete('lang');
+  const wanted = asked ?? asLanguage(input.stored) ?? current;
+  const path = wanted === current ? input.pathname : (alternatePath(route, input.pathname, wanted) ?? input.pathname);
+  const query = params.toString();
+  const target = `${path}${query ? `?${query}` : ''}`;
+  return target === `${input.pathname}${input.search}` ? null : target;
+};

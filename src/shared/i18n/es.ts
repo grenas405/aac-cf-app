@@ -7,6 +7,12 @@ export const es: Widen<typeof en> = {
     title: 'All Around Construction | Remodelación en Oklahoma City',
     description:
       'Concreto, estuco, demolición, acarreo, pintura, tablaroca y azulejo en el área de Oklahoma City. Cotización gratis. Se habla español.',
+    estimateTitle: 'Cotización gratis de remodelación en OKC | All Around Construction',
+    estimateDescription:
+      'Escoja sus servicios, su ciudad y la hora de la visita. Toma como dos minutos y la cotización es gratis.',
+    serviceTitle: '{name} en Oklahoma City | All Around Construction',
+    serviceDescription: '{name} en el área de Oklahoma City. {short} Cotización gratis. Se habla español.',
+    notFoundTitle: 'Página no encontrada | All Around Construction',
   },
   nav: {
     services: 'Servicios',
@@ -39,13 +45,13 @@ export const es: Widen<typeof en> = {
     subtitle: 'Escoja un servicio para ver lo que incluye.',
     learn: 'Ver lo que incluye',
     request: 'Pedir este servicio',
-    close: 'Cerrar',
     includes: 'Lo que incluye',
     ctaTitle: '¿No sabe bien qué necesita?',
     ctaBody: 'Cuéntenos del trabajo. Lo revisamos y le decimos qué se necesita. La visita es gratis.',
     ctaButton: 'Pedir cotización gratis',
     items: {
       concrete: {
+        name: 'Trabajos de concreto',
         title: 'Concreto',
         short: 'Cocheras, patios, banquetas y escalones.',
         details: [
@@ -57,6 +63,7 @@ export const es: Widen<typeof en> = {
         alt: 'Banqueta, patio y escalones de concreto recién colados en una casa de ladrillo en Oklahoma City',
       },
       stucco: {
+        name: 'Estuco',
         title: 'Estuco',
         short: 'Estuco nuevo, repellado y reparaciones.',
         details: [
@@ -68,6 +75,7 @@ export const es: Widen<typeof en> = {
         alt: 'Fachada de estuco hecha a mano con acabados limpios en una casa de Oklahoma City',
       },
       demo: {
+        name: 'Demolición',
         title: 'Demolición',
         short: 'Demolición limpia y cuidadosa dentro de su casa.',
         details: [
@@ -79,6 +87,7 @@ export const es: Widen<typeof en> = {
         alt: 'Demolición limpia y controlada dentro de una casa en Oklahoma City, con protección contra el polvo y el piso barrido',
       },
       hauls: {
+        name: 'Acarreo de escombro',
         title: 'Acarreo',
         short: 'Nos llevamos el escombro y la basura.',
         details: [
@@ -90,6 +99,7 @@ export const es: Widen<typeof en> = {
         alt: 'Camioneta y remolque de volteo color azul oscuro sobre protectores en la entrada, cargando escombro de obra en una colonia de Oklahoma City',
       },
       paint: {
+        name: 'Pintura',
         title: 'Pintura',
         short: 'Por dentro y por fuera, limpio y parejo.',
         details: [
@@ -101,6 +111,7 @@ export const es: Widen<typeof en> = {
         alt: 'Sala recién pintada en Oklahoma City con molduras blancas y una pared azul marino',
       },
       sheetrock: {
+        name: 'Tablaroca',
         title: 'Tablaroca (Sheetrock)',
         short: 'Colocamos, enmasillamos y terminamos la tablaroca.',
         details: [
@@ -112,6 +123,7 @@ export const es: Widen<typeof en> = {
         alt: 'Instalación de tablaroca y acabado liso con cinta y masilla en una remodelación en Oklahoma City',
       },
       tile: {
+        name: 'Instalación de azulejo',
         title: 'Azulejo y piso',
         short: 'Baños, regaderas, pisos y salpicaderos.',
         details: [
@@ -341,6 +353,12 @@ export const es: Widen<typeof en> = {
       mail: 'No se pudo mandar el correo. Revise la configuración de correo en Cloudflare.',
       invalid: 'No se aceptó el cambio. Puede que las notas sean muy largas.',
     },
+  },
+  servicePage: {
+    breadcrumb: 'Usted está aquí',
+    heading: '{name} en el área de Oklahoma City',
+    areaTitle: 'Dónde hacemos este trabajo',
+    otherTitle: 'Otros servicios',
   },
   notFound: {
     title: 'No encontramos esa página',

@@ -9,7 +9,7 @@ import Phone from '@mui/icons-material/PhoneRounded';
 import { phoneLabel, telHref } from '../contact';
 import { useLanguage } from '../prefs/language';
 import { linkHandler } from '../routing/navigation';
-import { estimateHref } from '../routing/routes';
+import { estimateHref, homeHref } from '../routing/routes';
 import { brand } from '../theme/tokens';
 import { LanguageToggle } from './LanguageToggle';
 import { Logo } from './Logo';
@@ -17,13 +17,14 @@ import { ThemeToggle } from './ThemeToggle';
 
 /** Navy in both themes: the logo artwork is designed for a dark background. */
 export const TopBar = ({ showSectionLinks }: { readonly showSectionLinks: boolean }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tel = telHref();
+  const home = homeHref(language);
   const sections = [
-    { href: '/#services', label: t.nav.services },
-    { href: '/#how', label: t.nav.how },
-    { href: '/#area', label: t.nav.area },
-    { href: '/#faq', label: t.nav.faq },
+    { href: `${home}#services`, label: t.nav.services },
+    { href: `${home}#how`, label: t.nav.how },
+    { href: `${home}#area`, label: t.nav.area },
+    { href: `${home}#faq`, label: t.nav.faq },
   ];
 
   return (
@@ -35,8 +36,8 @@ export const TopBar = ({ showSectionLinks }: { readonly showSectionLinks: boolea
       <Container maxWidth="lg" disableGutters sx={{ px: { xs: 1.5, sm: 3 } }}>
         <Toolbar disableGutters sx={{ minHeight: { xs: 72, md: 84 }, gap: { xs: 1, sm: 2 } }}>
           <Link
-            href="/"
-            onClick={linkHandler('/')}
+            href={home}
+            onClick={linkHandler(home)}
             underline="none"
             sx={{ display: 'flex', alignItems: 'center', minHeight: 48, borderRadius: '8px', minWidth: 0, flexShrink: 1 }}
           >
@@ -74,8 +75,8 @@ export const TopBar = ({ showSectionLinks }: { readonly showSectionLinks: boolea
               </Button>
             ) : null}
             <Button
-              href={estimateHref()}
-              onClick={linkHandler(estimateHref())}
+              href={estimateHref(language)}
+              onClick={linkHandler(estimateHref(language))}
               variant="contained"
               sx={{ display: { xs: 'none', md: 'inline-flex' }, minHeight: 48 }}
             >

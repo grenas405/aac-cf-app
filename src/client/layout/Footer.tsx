@@ -52,7 +52,8 @@ export const Footer = () => {
           ) : null}
         </Grid>
         <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.12)' }} />
-        <Typography variant="body2" sx={{ color: '#AFC0CF' }}>
+        {/* Prerendered at build time: the year may differ for a few days after New Year until the next deploy. */}
+        <Typography variant="body2" sx={{ color: '#AFC0CF' }} suppressHydrationWarning>
           © {new Date().getFullYear()} {business.name}. {t.footer.rights}
         </Typography>
       </Container>

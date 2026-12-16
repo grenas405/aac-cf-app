@@ -14,6 +14,8 @@ type Handled = 'create_appointment' | 'config' | AdminRouteKind;
 
 export type Route =
   | { readonly kind: Handled; readonly id?: string }
+  /** /admin/* pages (not the API): the Worker serves the dashboard shell, which routes in the browser. */
+  | { readonly kind: 'admin_page' }
   | { readonly kind: 'method_not_allowed'; readonly allow: string }
   | { readonly kind: 'not_found' };
 
@@ -49,6 +51,9 @@ const matchPath = (pattern: string, path: string): string | null => {
 
 export const matchRoute = (method: string, pathname: string): Route => {
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  if (pathname.startsWith('/admin/')) {
+    return method === 'GET' || method === 'HEAD' ? { kind: 'admin_page' } : { kind: 'method_not_allowed', allow: 'GET, HEAD' };
+  }
   const candidates = TABLE.flatMap((entry) => {
     const id = matchPath(entry.path, path);
     return id === null ? [] : [{ ...entry, id }];

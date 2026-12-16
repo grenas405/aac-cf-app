@@ -2,10 +2,8 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { useColorScheme } from '@mui/material/styles';
 import ArrowBack from '@mui/icons-material/ArrowBackRounded';
 import ArrowForward from '@mui/icons-material/ArrowForwardRounded';
@@ -14,7 +12,6 @@ import Send from '@mui/icons-material/SendRounded';
 import { useEffect, useReducer, useRef } from 'react';
 import { business } from '../../shared/business';
 import { isoDateInZone } from '../../shared/dates';
-import { interpolate } from '../../shared/i18n';
 import type { ServiceId } from '../../shared/services';
 import { telHref } from '../contact';
 import { useLanguage } from '../prefs/language';
@@ -28,6 +25,7 @@ import { WhereStep } from './steps/WhereStep';
 import { postAppointment } from './submit';
 import { SuccessView } from './SuccessView';
 import { useTurnstile } from './useTurnstile';
+import { WizardHeader } from './WizardHeader';
 import {
   errorsForStep,
   initWizard,
@@ -149,27 +147,13 @@ export const EstimateWizard = ({ preselect }: { readonly preselect: ServiceId | 
     );
   }
 
-  const progress = ((state.step + 1) / STEPS.length) * 100;
   const sending = state.status === 'submitting';
   const canSend = (captcha.status === 'disabled' || Boolean(captcha.token)) && !sending;
 
   return (
     <>
       <Container maxWidth="md" sx={{ pt: { xs: 3, md: 5 }, pb: 6 }}>
-        <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-          <Typography component="h1" variant="overline" sx={{ color: 'secondary.main', fontSize: '1.15rem' }}>
-            {t.wizard.pageTitle}
-          </Typography>
-          <Typography sx={{ fontWeight: 700, fontSize: '1.2rem' }} aria-live="polite">
-            {interpolate(t.wizard.stepOf, { current: state.step + 1, total: STEPS.length })}
-          </Typography>
-        </Stack>
-        <LinearProgress
-          variant="determinate"
-          value={progress}
-          aria-label={interpolate(t.wizard.stepOf, { current: state.step + 1, total: STEPS.length })}
-          sx={{ height: 12, borderRadius: '6px', mt: 1.5, mb: 4, bgcolor: 'divider', '& .MuiLinearProgress-bar': { borderRadius: '6px' } }}
-        />
+        <WizardHeader step={state.step} />
 
         {state.submitError ? (
           <Alert severity="error" sx={{ mb: 3 }}>

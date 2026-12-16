@@ -9,9 +9,10 @@ import { useEffect, useRef } from 'react';
 import { phoneLabel, telHref } from '../contact';
 import { useLanguage } from '../prefs/language';
 import { linkHandler } from '../routing/navigation';
+import { homeHref } from '../routing/routes';
 
 export const SuccessView = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const heading = useRef<HTMLHeadingElement>(null);
   const tel = telHref();
   useEffect(() => {
@@ -30,7 +31,7 @@ export const SuccessView = () => {
         {tel ? (
           <Button href={tel} variant="outlined" color="secondary" size="large" startIcon={<Phone />}>{phoneLabel()}</Button>
         ) : null}
-        <Button href="/" onClick={linkHandler('/')} variant="contained" size="large" startIcon={<Home />}>
+        <Button href={homeHref(language)} onClick={linkHandler(homeHref(language))} variant="contained" size="large" startIcon={<Home />}>
           {t.wizard.success.again}
         </Button>
       </Stack>

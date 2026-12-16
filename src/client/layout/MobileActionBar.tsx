@@ -12,7 +12,7 @@ import { brand } from '../theme/tokens';
 
 /** Thumb-zone actions on phones: always one tap away from calling or booking. */
 export const MobileActionBar = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tel = telHref();
   const whatsapp = whatsappHref();
   return (
@@ -46,8 +46,8 @@ export const MobileActionBar = () => {
           </Button>
         ) : null}
         <Button
-          href={estimateHref()}
-          onClick={linkHandler(estimateHref())}
+          href={estimateHref(language)}
+          onClick={linkHandler(estimateHref(language))}
           variant="contained"
           size="large"
           startIcon={<Assignment />}

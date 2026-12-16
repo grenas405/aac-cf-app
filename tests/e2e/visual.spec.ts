@@ -15,6 +15,8 @@ const LANGS: Lang[] = ['en', 'es'];
 const PAGES = [
   { name: 'home', path: '/' },
   { name: 'estimate', path: '/estimate' },
+  // A saved Spanish choice sends this to /es/servicios/azulejo.
+  { name: 'service', path: '/services/tile' },
 ] as const;
 
 for (const theme of THEMES) {

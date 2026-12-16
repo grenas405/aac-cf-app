@@ -73,7 +73,7 @@ describe('admin client helpers', () => {
     expect(parseRoute('/admin', '')).toEqual({ name: 'admin' });
     expect(parseRoute('/admin/', '')).toEqual({ name: 'admin' });
     expect(parseRoute(adminRequestHref(ID), '')).toEqual({ name: 'admin_request', id: ID });
-    expect(parseRoute('/admin/requests/123', '')).toEqual({ name: 'not_found' });
+    expect(parseRoute('/admin/requests/123', '')).toEqual({ name: 'not_found', language: 'en' });
   });
 
   it('classifies API errors', () => {

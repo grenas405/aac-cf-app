@@ -128,6 +128,10 @@ describe('admin session tokens', () => {
 describe('admin routes', () => {
   it('matches admin paths and only accepts UUID ids', () => {
     expect(matchRoute('POST', '/api/admin/login')).toEqual({ kind: 'admin_login' });
+    expect(matchRoute('GET', `/admin/requests/${ID}`)).toEqual({ kind: 'admin_page' });
+    expect(matchRoute('HEAD', '/admin/anything')).toEqual({ kind: 'admin_page' });
+    expect(matchRoute('POST', '/admin/requests/x')).toEqual({ kind: 'method_not_allowed', allow: 'GET, HEAD' });
+    expect(matchRoute('GET', '/administrator')).toEqual({ kind: 'not_found' });
     expect(matchRoute('GET', '/api/admin/appointments')).toEqual({ kind: 'admin_list' });
     expect(matchRoute('GET', `/api/admin/appointments/${ID}`)).toEqual({ kind: 'admin_get', id: ID });
     expect(matchRoute('PATCH', `/api/admin/appointments/${ID}/`)).toEqual({ kind: 'admin_update', id: ID });

@@ -7,7 +7,7 @@ test('a customer can request an estimate in Spanish', async ({ page }, testInfo)
   test.skip(testInfo.project.name !== 'pixel-7' && testInfo.project.name !== 'desktop', 'run on one phone + desktop');
   const name = `Prueba E2E ${testInfo.project.name} ${Date.now()}`;
 
-  await page.goto('/estimate?lang=es');
+  await page.goto('/es/cotizacion');
   await expect(page.getByText('Paso 1 de 5')).toBeVisible();
 
   // Step 1: Next without choosing shows a plain-language error.

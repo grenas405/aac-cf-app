@@ -25,7 +25,7 @@ export const Logo = ({ size = 52, compactOnNarrow = false }: Props) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
     <Box
       component="img"
-      src="/images/logo-512.png"
+      src="/images/logo-160.png"
       alt=""
       width={size}
       height={size}

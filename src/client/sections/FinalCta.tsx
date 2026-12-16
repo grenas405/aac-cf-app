@@ -12,7 +12,7 @@ import { estimateHref } from '../routing/routes';
 import { brand } from '../theme/tokens';
 
 export const FinalCta = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tel = telHref();
   return (
     <Box
@@ -28,8 +28,8 @@ export const FinalCta = () => {
           </Box>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ flexShrink: 0 }}>
             <Button
-              href={estimateHref()}
-              onClick={linkHandler(estimateHref())}
+              href={estimateHref(language)}
+              onClick={linkHandler(estimateHref(language))}
               variant="contained"
               size="large"
               endIcon={<ArrowForward />}

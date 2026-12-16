@@ -16,7 +16,7 @@ import { brand, heroScrim } from '../theme/tokens';
 
 /** First screen: what we do, where, and the one main action — readable in five seconds. */
 export const Hero = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const tel = telHref();
   return (
     <Box
@@ -68,8 +68,8 @@ export const Hero = () => {
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ pt: 1 }}>
             <Button
-              href={estimateHref()}
-              onClick={linkHandler(estimateHref())}
+              href={estimateHref(language)}
+              onClick={linkHandler(estimateHref(language))}
               variant="contained"
               size="large"
               endIcon={<ArrowForward />}

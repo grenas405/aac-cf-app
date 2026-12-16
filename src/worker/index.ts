@@ -67,6 +67,18 @@ const adminDeps = (env: Env): AdminDeps => ({
   log,
 });
 
+/**
+ * /admin/requests/<id> has no file of its own. Serve the dashboard shell (dist/client/admin.html),
+ * keeping it out of search engines and out of shared caches.
+ */
+const adminShell = async (request: Request, env: Env): Promise<Response> => {
+  const shell = await env.ASSETS.fetch(new Request(new URL('/admin', request.url), { method: request.method, headers: request.headers }));
+  const response = new Response(shell.body, shell);
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
+};
+
 export default {
   async fetch(request, env): Promise<Response> {
     const route = matchRoute(request.method, new URL(request.url).pathname);
@@ -91,6 +103,8 @@ export default {
           log('unhandled_error');
           return problem(500, 'server_error');
         }
+      case 'admin_page':
+        return adminShell(request, env);
       case 'config':
         return json(
           200,
@@ -101,7 +115,7 @@ export default {
       case 'method_not_allowed':
         return problem(405, 'method_not_allowed', { headers: { Allow: route.allow } });
       case 'not_found':
-        // Only /api/* reaches the Worker; everything else is served from static assets.
+        // Only /api/* and /admin/* reach the Worker; everything else is served from static assets.
         return problem(404, 'not_found');
     }
   },

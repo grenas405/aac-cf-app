@@ -3,6 +3,12 @@ export const en = {
     title: 'All Around Construction | Remodeling in Oklahoma City Metro',
     description:
       'Concrete, stucco, demo, hauling, paint, sheetrock and tile in the Oklahoma City metro. Free estimates. Se habla español.',
+    estimateTitle: 'Free Remodeling Estimate in OKC | All Around Construction',
+    estimateDescription:
+      'Choose your services, your city and a time for the visit. It takes about two minutes, and the estimate is free.',
+    serviceTitle: '{name} in Oklahoma City | All Around Construction',
+    serviceDescription: '{name} in the Oklahoma City metro. {short} Free estimates. Se habla español.',
+    notFoundTitle: 'Page not found | All Around Construction',
   },
   nav: {
     services: 'Services',
@@ -35,13 +41,13 @@ export const en = {
     subtitle: 'Choose a service to see what is included.',
     learn: 'See what is included',
     request: 'Ask for this service',
-    close: 'Close',
     includes: 'What is included',
     ctaTitle: 'Not sure what you need?',
     ctaBody: 'Tell us about the job. We will look at it and tell you what it takes. The visit is free.',
     ctaButton: 'Get a free estimate',
     items: {
       concrete: {
+        name: 'Concrete work',
         title: 'Concrete',
         short: 'Driveways, patios, walkways and steps.',
         details: [
@@ -53,6 +59,7 @@ export const en = {
         alt: 'Freshly poured residential concrete walkway, patio, and steps at an Oklahoma City brick home',
       },
       stucco: {
+        name: 'Stucco',
         title: 'Stucco',
         short: 'New stucco, resurfacing and repair.',
         details: [
@@ -64,6 +71,7 @@ export const en = {
         alt: 'Custom hand-troweled exterior stucco facade with crisp architectural trim on an Oklahoma City home',
       },
       demo: {
+        name: 'Demolition',
         title: 'Demo',
         short: 'Clean, controlled demolition inside your home.',
         details: [
@@ -75,6 +83,7 @@ export const en = {
         alt: 'Clean controlled interior residential demolition with dust containment and swept subfloor in an Oklahoma City remodel',
       },
       hauls: {
+        name: 'Debris hauling',
         title: 'Hauls',
         short: 'We take away the debris and the junk.',
         details: [
@@ -86,6 +95,7 @@ export const en = {
         alt: 'Heavy-duty dark navy dump trailer and truck parked on protective driveway pads hauling sorted construction debris in an Oklahoma City neighborhood',
       },
       paint: {
+        name: 'Painting',
         title: 'Paint',
         short: 'Inside and outside, neat and clean.',
         details: [
@@ -97,6 +107,7 @@ export const en = {
         alt: 'Freshly painted Oklahoma City living room featuring crisp white trim and a matte navy paneled accent wall',
       },
       sheetrock: {
+        name: 'Sheetrock and drywall',
         title: 'Sheetrock',
         short: 'Hang, tape and finish drywall.',
         details: [
@@ -108,6 +119,7 @@ export const en = {
         alt: 'Expert residential sheetrock installation and smooth tape-and-bed drywall finishing in an Oklahoma City home renovation',
       },
       tile: {
+        name: 'Tile installation',
         title: 'Tile',
         short: 'Bathrooms, showers, floors and backsplashes.',
         details: [
@@ -337,6 +349,12 @@ export const en = {
       mail: 'The email could not be sent. Check the email setup in Cloudflare.',
       invalid: 'That change was not accepted. The notes may be too long.',
     },
+  },
+  servicePage: {
+    breadcrumb: 'You are here',
+    heading: '{name} in the Oklahoma City metro',
+    areaTitle: 'Where we do this work',
+    otherTitle: 'Other services',
   },
   notFound: {
     title: 'We could not find that page',

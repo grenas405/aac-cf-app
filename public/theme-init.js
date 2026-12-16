@@ -1,5 +1,5 @@
 // Runs before first paint (external file so the CSP can forbid inline scripts).
-// Applies the saved color mode, defaulting to dark. Same key the React ThemeProvider uses.
+// Applies the saved color mode, defaulting to dark, and marks that JavaScript runs. Same key the React ThemeProvider uses.
 (function () {
   var mode = 'dark';
   try {
@@ -9,4 +9,6 @@
     // Storage blocked (private mode): keep the default.
   }
   document.documentElement.setAttribute('data-color-scheme', mode);
+  // Lets CSS hide not-yet-revealed sections only when JavaScript can reveal them (see Reveal.tsx).
+  if ('IntersectionObserver' in window) document.documentElement.setAttribute('data-js', '');
 })();

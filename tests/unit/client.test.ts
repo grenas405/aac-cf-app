@@ -10,7 +10,14 @@ import {
   type WizardState,
 } from '../../src/client/estimate/wizard';
 import { resolveLanguage } from '../../src/client/prefs/resolveLanguage';
-import { estimateHref, parseRoute } from '../../src/client/routing/routes';
+import {
+  alternatePath,
+  estimateHref,
+  homeHref,
+  languageRedirect,
+  parseRoute,
+  serviceHref,
+} from '../../src/client/routing/routes';
 import { business } from '../../src/shared/business';
 import { safeJsonForHtml, structuredData } from '../../src/shared/seo';
 
@@ -136,11 +143,49 @@ describe('classifyResponse', () => {
 
 describe('routes and language', () => {
   it('parses routes', () => {
-    expect(parseRoute('/', '')).toEqual({ name: 'home' });
-    expect(parseRoute('/estimate', '?service=tile')).toEqual({ name: 'estimate', service: 'tile' });
-    expect(parseRoute('/estimate/', '?service=<script>')).toEqual({ name: 'estimate', service: null });
-    expect(parseRoute('/wp-admin', '')).toEqual({ name: 'not_found' });
-    expect(estimateHref('paint')).toBe('/estimate?service=paint');
+    expect(parseRoute('/', '')).toEqual({ name: 'home', language: 'en' });
+    expect(parseRoute('/es', '')).toEqual({ name: 'home', language: 'es' });
+    expect(parseRoute('/es/', '')).toEqual({ name: 'home', language: 'es' });
+    expect(parseRoute('/estimate', '?service=tile')).toEqual({ name: 'estimate', language: 'en', service: 'tile' });
+    expect(parseRoute('/estimate/', '?service=<script>')).toEqual({ name: 'estimate', language: 'en', service: null });
+    expect(parseRoute('/es/cotizacion', '?service=paint')).toEqual({ name: 'estimate', language: 'es', service: 'paint' });
+    expect(parseRoute('/services/demolition', '')).toEqual({ name: 'service', language: 'en', service: 'demo' });
+    expect(parseRoute('/es/servicios/concreto', '')).toEqual({ name: 'service', language: 'es', service: 'concrete' });
+    // Each language uses its own words: no mixing.
+    expect(parseRoute('/es/services/concrete', '')).toEqual({ name: 'not_found', language: 'es' });
+    expect(parseRoute('/servicios/concreto', '')).toEqual({ name: 'not_found', language: 'en' });
+    expect(parseRoute('/es/estimate', '')).toEqual({ name: 'not_found', language: 'es' });
+    expect(parseRoute('/wp-admin', '')).toEqual({ name: 'not_found', language: 'en' });
+    expect(parseRoute('/espanol', '')).toEqual({ name: 'not_found', language: 'en' });
+    expect(estimateHref('en', 'paint')).toBe('/estimate?service=paint');
+    expect(estimateHref('es')).toBe('/es/cotizacion');
+    expect(homeHref('es')).toBe('/es');
+    expect(serviceHref('es', 'tile')).toBe('/es/servicios/azulejo');
+  });
+  it('finds the same screen in the other language', () => {
+    const at = (path: string, language: 'en' | 'es') => alternatePath(parseRoute(path, ''), path, language);
+    expect(at('/', 'es')).toBe('/es');
+    expect(at('/es', 'en')).toBe('/');
+    expect(at('/services/hauling', 'es')).toBe('/es/servicios/acarreo');
+    expect(at('/es/cotizacion', 'en')).toBe('/estimate');
+    expect(at('/no-such-page', 'es')).toBe('/es/no-such-page');
+    expect(at('/es/no-such-page', 'en')).toBe('/no-such-page');
+    expect(at('/admin', 'es')).toBeNull();
+  });
+  it('sends old ?lang links and saved choices to the right language URL', () => {
+    const go = (pathname: string, search: string, stored: string | null = null) => languageRedirect({ pathname, search, stored });
+    expect(go('/', '')).toBeNull();
+    expect(go('/', '?lang=es')).toBe('/es');
+    expect(go('/', '?lang=en')).toBe('/');
+    expect(go('/estimate', '?lang=es&service=tile')).toBe('/es/cotizacion?service=tile');
+    expect(go('/es', '', 'en')).toBe('/');
+    expect(go('/', '', 'es')).toBe('/es');
+    // An explicit ?lang beats the saved choice.
+    expect(go('/es', '?lang=es', 'en')).toBe('/es');
+    expect(go('/', '?lang=xx', 'bogus')).toBe('/');
+    expect(go('/no-such-page', '?lang=es')).toBe('/es/no-such-page');
+    // The owner dashboard handles ?lang itself.
+    expect(go('/admin', '?lang=es', 'en')).toBeNull();
   });
   it('resolves language: link → saved → browser → English', () => {
     expect(resolveLanguage({ search: '?lang=es', stored: 'en', browser: ['en-US'] })).toBe('es');

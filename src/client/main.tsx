@@ -2,29 +2,35 @@ import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
 import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
-import CssBaseline from '@mui/material/CssBaseline';
-import { ThemeProvider } from '@mui/material/styles';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { App } from './App';
-import { LanguageProvider } from './prefs/language';
-import { createAppTheme } from './theme/createAppTheme';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { LANGUAGE_STORAGE_KEY } from './prefs/language';
+import { readStorage } from './prefs/storage';
+import { languageRedirect } from './routing/routes';
+import { Root } from './Root';
 
-const theme = createAppTheme();
-const container = document.getElementById('root');
+const start = (): void => {
+  const container = document.getElementById('root');
+  if (!container) {
+    // index.html is missing #root: fail loudly in the console rather than silently.
+    console.error('All Around Construction: #root element not found; the app cannot start.');
+    return;
+  }
+  // Prerendered pages are hydrated; the owner dashboard shell starts empty and renders fresh.
+  if (container.hasChildNodes()) hydrateRoot(container, <Root />);
+  else createRoot(container).render(<Root />);
+};
 
-if (container) {
-  createRoot(container).render(
-    <StrictMode>
-      <ThemeProvider theme={theme} defaultMode="dark" modeStorageKey="aac-mode" disableTransitionOnChange>
-        <CssBaseline enableColorScheme />
-        <LanguageProvider>
-          <App />
-        </LanguageProvider>
-      </ThemeProvider>
-    </StrictMode>,
-  );
+// An old ?lang= link or a saved language choice can point at the other language's URL.
+const target = languageRedirect({
+  pathname: window.location.pathname,
+  search: window.location.search,
+  stored: readStorage('localStorage', LANGUAGE_STORAGE_KEY),
+});
+if (target === null) {
+  start();
+} else if (new URL(target, window.location.origin).pathname === window.location.pathname) {
+  window.history.replaceState(null, '', `${target}${window.location.hash}`); // Only tidy the address.
+  start();
 } else {
-  // index.html is missing #root: fail loudly in the console rather than silently.
-  console.error('All Around Construction: #root element not found; the app cannot start.');
+  window.location.replace(`${target}${window.location.hash}`); // That page is prerendered in the right language.
 }
