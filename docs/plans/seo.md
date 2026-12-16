@@ -1,6 +1,18 @@
 # Plan: make the site easier to find in search
 
-Status: **proposed**. Nothing here is built yet.
+Status: **phases 1, 2 and 4 built** (see CHANGES.md and the README's "Pages and search engines").
+Phase 3's pages exist with the current copy and are waiting for the owner's text and photos.
+Phase 0 and the parts that need a domain (canonical URLs, sitemap, turning off `workers.dev`) wait
+for the custom domain.
+
+Decisions made while building:
+- Spanish service URLs use Spanish words (`/es/servicios/concreto`), and the Spanish form is
+  `/es/cotizacion`.
+- `/estimate` is indexed.
+- A visitor who saved a language choice is taken to that language's URL (in the browser, before the
+  page starts). A phone that is only *set* to Spanish is offered "Ver en español" and never moved.
+- The estimate form renders only after hydration: it depends on a saved draft, today's date and
+  `?service=`. Its prerendered page carries the title and progress bar.
 
 ## Where the site stands today
 
@@ -113,6 +125,21 @@ This phase needs text and photos from the owner. The pages can go live one servi
 3. Measure with Lighthouse here in the container (Chromium is installed), phone profile, before and
    after Phases 1 and 4. Record LCP, CLS, INP (as Total Blocking Time) and the SEO score in this
    file.
+
+### Measured (Lighthouse 12, phone profile, devtools network throttling, local `vite preview`)
+
+`vite preview` serves files uncompressed; Cloudflare compresses them, so real numbers are better.
+
+| Page | Before: first paint · largest paint · TBT · CLS | After: first paint · largest paint · TBT · CLS | SEO |
+| --- | --- | --- | --- |
+| `/` | 5.7 s · 5.7 s · 0 ms · 0.044 | 1.3 s · 1.8 s · 660 ms · 0.044 | 100 → 100 |
+| `/services/tile` | (no such page) | 1.4 s · 1.4 s · 490 ms · 0.03 | 100 |
+| `/estimate` | 5.5 s · 8.1 s · 0 ms · 0.029 | 1.4 s · 7.2 s · 460 ms · 0 | 100 → 100 |
+
+The goal of under 250 KB of JavaScript was not reached: the main chunk went from 632 KB to 553 KB.
+Most of it is MUI and Emotion. Total Blocking Time rose because the browser now hydrates the
+prerendered page. Next steps if speed needs more work: lazy-load sections below the fold, and check
+the bundle for unused MUI components.
 
 ## Structured data changes
 

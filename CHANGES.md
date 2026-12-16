@@ -4,6 +4,26 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — search-friendly pages (docs/plans/seo.md, phases 1, 2 and 4)
+- Every public page is prerendered to static HTML at build time and hydrated in the browser, so
+  search engines, link previews and visitors without JavaScript get the full text.
+- Spanish has its own URLs: `/es`, `/es/cotizacion` and `/es/servicios/<servicio>`. The URL decides
+  the language; the toggle moves to the same page in the other language. Old `?lang=` links and
+  saved choices still lead to the right page. Phones set to Spanish are offered "Ver en español".
+- A page per service in both languages (`/services/concrete`, `/es/servicios/concreto`, …). These
+  replace the service pop-ups; the copy is the same, ready for the owner's own text and photos.
+- Each page has its own title, description, `lang`, and schema.org data (business, page, and for
+  services `Service` and breadcrumbs). Canonical URLs, hreflang links, `og:url`, link-preview images
+  and `sitemap.xml` are generated once `business.siteUrl` is set.
+- Unknown URLs return a real 404 page (English or Spanish) instead of the home page with 200.
+
+### Changed — speed
+- The estimate form is its own chunk, preloaded only on the estimate pages; the main script is
+  632 KB → 553 KB before compression.
+- The header logo is a 160 px, 11 KB PNG instead of the 512 px, 218 KB original.
+- Lighthouse, phone profile with network throttling, local production build: home page first paint
+  5.7 s → 1.3 s, largest paint 5.7 s → 1.8 s; estimate page largest paint 8.1 s → 7.2 s. SEO 100.
+
 ### Changed — file layout cleanup (no behavior change)
 - The public form API now lives in `src/worker/appointments/` (`handler.ts`, `db.ts`), next to
   `src/worker/admin/`.

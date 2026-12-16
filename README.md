@@ -10,6 +10,8 @@ screen, photo choices instead of typing, and Spanish written for customers from 
 - **Runs on** Cloudflare Workers (static assets + a small API), D1 database, Turnstile, Email Service
   (Email Sending)
 - **UI** React 19 + Material UI 9, dark mode by default with a light toggle, EN/ES toggle
+- **Search-friendly**: every public page is prerendered to static HTML at build time, in English
+  (`/`) and Spanish (`/es`), with its own title, description and schema.org data
 - **No classes, no globals**: small pure functions; side effects only at the edges; errors are values
 
 ---
@@ -26,7 +28,7 @@ Empty values are simply **not shown** (no fake phone numbers, reviews, licenses 
 | `email`, `hours` | Shown in the footer |
 | `insured`, `yearsInBusiness`, `licenseNote` | Trust badges in "Why people call us" |
 | `reviews` | A reviews section replaces the "See our latest work on Facebook" band. **Real reviews only.** |
-| `siteUrl` | Used for social-share images and search-engine data |
+| `siteUrl` | The site's own address, e.g. `https://example.com`. Turns on canonical URLs, hreflang links, `og:url`, link-preview images and `sitemap.xml` (plus its line in `robots.txt`). Until it is set, the build leaves those out rather than write relative URLs. |
 
 Also review the marketing copy in `src/shared/i18n/en.ts` and `es.ts` for accuracy, and have a
 **native Spanish speaker** read `es.ts` before launch.
@@ -48,6 +50,9 @@ cp .dev.vars.example .dev.vars
 ```
 
 The owner dashboard is at http://localhost:5173/admin (password: `ADMIN_PASSWORD` in `.dev.vars`).
+
+The dev server renders pages in the browser only. To see the prerendered HTML that search engines get,
+with real 404s, run the production build locally: `npm run preview` (http://localhost:4173).
 
 ## Checks
 
@@ -137,22 +142,50 @@ npx wrangler d1 execute aac-appointments --remote \
   --command "SELECT created_at, name, phone, services, visit_date, language, notified FROM appointments ORDER BY created_at DESC LIMIT 20"
 ```
 
+## Pages and search engines
+
+| Page | English | Spanish |
+| --- | --- | --- |
+| Home | `/` | `/es` |
+| Estimate form | `/estimate` | `/es/cotizacion` |
+| Each service | `/services/concrete`, `/services/stucco`, `/services/demolition`, `/services/hauling`, `/services/painting`, `/services/sheetrock`, `/services/tile` | `/es/servicios/concreto`, `/es/servicios/estuco`, `/es/servicios/demolicion`, `/es/servicios/acarreo`, `/es/servicios/pintura`, `/es/servicios/tablaroca`, `/es/servicios/azulejo` |
+
+- **The URL decides the language.** The EN/ES toggle moves to the same page in the other language
+  and saves the choice; a returning visitor who chose Spanish is taken to the Spanish URL. Old
+  `?lang=es` links still work. A phone set to Spanish that lands on an English page is *offered*
+  "Ver en español", never redirected, so search engines and shared links keep the page they asked for.
+- **Prerendering**: `npm run build` runs `vite build`, then a second build of
+  `src/client/prerender.tsx` for Node, then `scripts/prerender.mjs`, which writes one HTML file per
+  page into `dist/client` (plus `404.html`, `es/404.html`, the dashboard shell `admin.html` and
+  `robots.txt`). The browser then *hydrates* that HTML. Rule for components: don't read `window`,
+  storage or today's date while rendering; use an effect or `useHydrated()` (`src/client/ssr.ts`).
+- **Real 404s**: `assets.not_found_handling` is `"404-page"`, so unknown URLs get the not-found page
+  with a 404 status. `/admin/requests/<id>` has no file; the Worker serves the dashboard shell.
+- **Head tags** come from one pure function, `pageHead()` in `src/shared/seo.ts`, used by the
+  prerender step and by the app after in-app navigation.
+- To add a public page: add it to `PUBLIC_PAGES` and `pagePath()` in `src/shared/pages.ts`, give
+  it a title and description in `pageHead()`, and render it in `App.tsx`.
+
 ## How the code is organized
 
 ```
 src/shared/   Pure logic used by both browser and Worker (single source of truth)
   appointment.ts   validation (allowlists, per-field error codes) — same rules client & server
   business.ts      business facts (placeholders)       i18n/      EN + ES dictionaries
-  phone.ts dates.ts services.ts cities.ts result.ts seo.ts
-src/worker/   Cloudflare Worker — only /api/* reaches it
+  pages.ts         public page URLs in EN and ES       seo.ts     <head> tags, JSON-LD, sitemap
+  phone.ts dates.ts services.ts cities.ts result.ts
+src/worker/   Cloudflare Worker — only /api/* and /admin/* reach it
   index.ts         wires real side effects into the pure handler
   appointments/    public form API: handler.ts (rate limit → type/size → JSON → honeypot →
                    Turnstile → validate → D1 → email), db.ts
   admin/           owner dashboard API: session.ts (signed cookie), handlers.ts, db.ts
   http.ts router.ts body.ts turnstile.ts mime.ts mailer.ts
 src/client/   React + MUI app
-  sections/ (landing page)   estimate/ (wizard + pure reducer)   layout/   theme/   prefs/   routing/
+  sections/ (landing page)   pages/ (service and not-found pages)   estimate/ (wizard + pure reducer)
+  layout/   theme/   prefs/   routing/   Root.tsx (whole app)   ssr.ts (prerender helpers)
+  prerender.tsx    build-time entry that renders every public page to HTML
   admin/           owner dashboard at /admin (separate chunk, loaded only there)
+scripts/      prerender.mjs (writes the HTML files)   optimize-images.mjs
 migrations/   D1 schema       public/_headers   security headers (CSP, HSTS, …)
 tests/unit, tests/worker (Vitest)   tests/e2e (Playwright)
 ```
