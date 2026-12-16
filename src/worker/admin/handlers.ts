@@ -1,6 +1,6 @@
 /**
  * /api/admin/* — the owner dashboard API. Every side effect is injected (same pattern as
- * handlers/appointments.ts), so this module is tested without the Workers runtime.
+ * appointments/handler.ts), so this module is tested without the Workers runtime.
  */
 import {
   isStatusFilter,

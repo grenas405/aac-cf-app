@@ -5,7 +5,7 @@ import {
   handleCreateAppointment,
   MAX_BODY_BYTES,
   type AppointmentDeps,
-} from '../../src/worker/handlers/appointments';
+} from '../../src/worker/appointments/handler';
 import { buildRawEmail, headerSafe } from '../../src/worker/mime';
 import { matchRoute } from '../../src/worker/router';
 import { captchaCheck, verifyTurnstile } from '../../src/worker/turnstile';

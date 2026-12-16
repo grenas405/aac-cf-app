@@ -11,7 +11,7 @@ import {
   type PageCursor,
 } from '../../shared/admin';
 import { err, ok, type Result } from '../../shared/result';
-import type { DbError } from '../db';
+import type { DbError } from '../appointments/db';
 
 const COLUMNS = `id, created_at, services, visit_date, time_slot, city, zip, street, name, phone,
   contact_method, language, notes, notified, status, admin_notes, updated_at`;

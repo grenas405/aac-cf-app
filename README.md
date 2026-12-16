@@ -146,9 +146,10 @@ src/shared/   Pure logic used by both browser and Worker (single source of truth
   phone.ts dates.ts services.ts cities.ts result.ts seo.ts
 src/worker/   Cloudflare Worker — only /api/* reaches it
   index.ts         wires real side effects into the pure handler
-  handlers/appointments.ts   rate limit → type/size → JSON → honeypot → Turnstile → validate → D1 → email
+  appointments/    public form API: handler.ts (rate limit → type/size → JSON → honeypot →
+                   Turnstile → validate → D1 → email), db.ts
   admin/           owner dashboard API: session.ts (signed cookie), handlers.ts, db.ts
-  http.ts router.ts body.ts turnstile.ts db.ts mime.ts mailer.ts
+  http.ts router.ts body.ts turnstile.ts mime.ts mailer.ts
 src/client/   React + MUI app
   sections/ (landing page)   estimate/ (wizard + pure reducer)   layout/   theme/   prefs/   routing/
   admin/           owner dashboard at /admin (separate chunk, loaded only there)

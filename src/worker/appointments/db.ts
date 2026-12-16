@@ -1,5 +1,5 @@
-import type { Appointment } from '../shared/appointment';
-import { err, ok, type Result } from '../shared/result';
+import type { Appointment } from '../../shared/appointment';
+import { err, ok, type Result } from '../../shared/result';
 
 export type DbError = 'db_error';
 
