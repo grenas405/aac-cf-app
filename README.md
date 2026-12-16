@@ -66,7 +66,10 @@ The first run needs the browser: `npx playwright install chromium`.
 2. **Turnstile**: create a widget for your domain in the Cloudflare dashboard. Set
    `TURNSTILE_SITE_KEY` in `wrangler.jsonc` `vars`, and the secret with
    `npx wrangler secret put TURNSTILE_SECRET_KEY`.
-3. **Email** (Cloudflare dashboard). The Worker only ever emails the owner's verified inbox, which
+3. **Email** (Cloudflare dashboard). **Currently switched off**: `MAIL_FROM`, `MAIL_TO` and the
+   `send_email` block are commented out in `wrangler.jsonc`. Requests are still saved, show as
+   "Email not sent" in the owner dashboard, and can be sent from there once email is on. To switch
+   it on, follow the steps below, then restore those three settings. The Worker only ever emails the owner's verified inbox, which
    works on the Workers Free plan at no cost. Your domain must use Cloudflare DNS.
    1. **Verify the owner's inbox**: **Compute** → **Email Service** → **Email Routing** →
       **Destination Addresses**. Add the inbox where new requests should arrive, then open the email

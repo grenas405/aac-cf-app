@@ -12,9 +12,11 @@
   "vars": {
     // Public values only. Secrets (TURNSTILE_SECRET_KEY, ADMIN_PASSWORD) are set as Worker secrets.
     // These are Cloudflare's documented always-pass Turnstile test keys; replace before launch.
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "MAIL_FROM": "estimates@example.com",
-    "MAIL_TO": "owner@example.com"
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    // Email is switched off for now: requests are saved but not emailed (they stay "Email not
+    // sent" in the owner dashboard and can be sent from there later). To switch it on, add
+    // "MAIL_FROM" (an address on your Email Sending domain) and "MAIL_TO" (the owner's verified
+    // inbox) here, and restore the "send_email" block below. See README, Deploy step 3.
   },
   "d1_databases": [
     {
@@ -24,8 +26,8 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Locked to one recipient: even a bug could only ever email the owner.
-  "send_email": [{ "name": "MAIL", "destination_address": "owner@example.com" }],
+  // Locked to one recipient: even a bug could only ever email the owner. Switched off for now:
+  // "send_email": [{ "name": "MAIL", "destination_address": "owner@example.com" }],
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     // Owner dashboard login attempts, per IP.

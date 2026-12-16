@@ -1,4 +1,6 @@
+import type { Appointment } from '../shared/appointment';
 import { business } from '../shared/business';
+import { err, type Result } from '../shared/result';
 import { getAppointment, listAppointments, updateAppointment } from './admin/db';
 import { handleAdmin, type AdminDeps } from './admin/handlers';
 import { insertAppointment, markNotified } from './db';
@@ -23,6 +25,20 @@ const limited = async (limiter: RateLimit, key: string): Promise<boolean> => {
   }
 };
 
+/**
+ * Email is optional. Until the send_email binding and both addresses are configured, requests are
+ * still saved; they stay notified = 0 ("Email not sent") and can be sent later from the dashboard.
+ */
+const notifyOwner =
+  (env: Env) =>
+  async (id: string, appointment: Appointment): Promise<Result<void, 'mail_error'>> => {
+    if (!env.MAIL || !env.MAIL_FROM || !env.MAIL_TO) {
+      log('mail_disabled', { id });
+      return err('mail_error');
+    }
+    return sendOwnerEmail(env.MAIL, { from: env.MAIL_FROM, to: env.MAIL_TO }, id, appointment, new Date());
+  };
+
 /** The one place real side effects are wired to the pure handlers. */
 const appointmentDeps = (env: Env): AppointmentDeps => ({
   maxDaysAhead: business.bookingDaysAhead,
@@ -32,8 +48,7 @@ const appointmentDeps = (env: Env): AppointmentDeps => ({
   isRateLimited: (key) => limited(env.LIMITER, key),
   verifyCaptcha: (token, ip) => verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, ip),
   save: (id, appointment, createdAtIso) => insertAppointment(env.DB, id, appointment, createdAtIso),
-  notify: (id, appointment) =>
-    sendOwnerEmail(env.MAIL, { from: env.MAIL_FROM, to: env.MAIL_TO }, id, appointment, new Date()),
+  notify: notifyOwner(env),
   markNotified: (id) => markNotified(env.DB, id),
   log,
 });
@@ -47,8 +62,7 @@ const adminDeps = (env: Env): AdminDeps => ({
   list: (query) => listAppointments(env.DB, query),
   get: (id) => getAppointment(env.DB, id),
   update: (id, change, updatedAtIso) => updateAppointment(env.DB, id, change, updatedAtIso),
-  notify: (id, appointment) =>
-    sendOwnerEmail(env.MAIL, { from: env.MAIL_FROM, to: env.MAIL_TO }, id, appointment, new Date()),
+  notify: notifyOwner(env),
   markNotified: (id) => markNotified(env.DB, id),
   log,
 });

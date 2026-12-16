@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Changed — email temporarily off
+- Email to the owner is optional. With no `send_email` binding or no `MAIL_FROM`/`MAIL_TO`, a
+  request is saved, the Worker logs `mail_disabled`, and the request stays "Email not sent" so it
+  can be sent from the dashboard later. All three are commented out in `wrangler.jsonc` for now.
+
 ### Added — owner dashboard
 - `/admin`: a phone-first, EN/ES dashboard for the owner, loaded as a separate chunk.
   - Login with the `ADMIN_PASSWORD` Worker secret (set in the Cloudflare dashboard).
