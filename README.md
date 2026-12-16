@@ -39,8 +39,9 @@ npm run db:migrate:local      # create the local D1 table
 npm run dev                   # http://localhost:5173 (Worker + site together)
 ```
 
-`.dev.vars` (not committed) holds local secrets: Cloudflare's always-pass Turnstile test secret and
-a local owner-dashboard password. Create it from the example:
+`.dev.vars` (not committed) holds local values: Cloudflare's always-pass Turnstile test keys (they
+override the real site key in `wrangler.jsonc`, which does not work on localhost) and a local
+owner-dashboard password. Create it from the example:
 
 ```sh
 cp .dev.vars.example .dev.vars
