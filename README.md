@@ -1,11 +1,114 @@
 # All Around Construction — Web App
 
-Bilingual (English / Español) estimate-request site for **All Around Construction**, a remodeling
-contractor serving the Oklahoma City metro. Runs on Cloudflare Workers + D1.
+Bilingual (English / Español) website and free-estimate booking app for **All Around Construction**,
+a remodeling contractor serving the Oklahoma City metro: **Concrete · Stucco · Demo · Hauls · Paint ·
+Sheetrock · Tile**.
 
-> Full setup and deployment instructions are being written; see `CHANGES.md` for progress.
+Built for people who are not comfortable with technology: big text, big buttons, one question per
+screen, photo choices instead of typing, and Spanish written for customers from rural Mexico.
+
+- **Runs on** Cloudflare Workers (static assets + a small API), D1 database, Turnstile, Email Routing
+- **UI** React 19 + Material UI 9, dark mode by default with a light toggle, EN/ES toggle
+- **No classes, no globals**: small pure functions; side effects only at the edges; errors are values
+
+---
+
+## Before launch — fill in the real business details
+
+Everything the site says about the business lives in **one file**: `src/shared/business.ts`.
+Empty values are simply **not shown** (no fake phone numbers, reviews, licenses or years).
+
+| Field | What happens when it is set |
+| --- | --- |
+| `phone` (10 digits) | "Call" buttons appear in the header, hero, mobile bar, wizard and footer |
+| `whatsapp` (10 digits) | WhatsApp button appears in the mobile action bar |
+| `email`, `hours` | Shown in the footer |
+| `insured`, `yearsInBusiness`, `licenseNote` | Trust badges in "Why people call us" |
+| `reviews` | A reviews section replaces the "See our latest work on Facebook" band. **Real reviews only.** |
+| `siteUrl` | Used for social-share images and search-engine data |
+
+Also review the marketing copy in `src/shared/i18n/en.ts` and `es.ts` for accuracy, and have a
+**native Spanish speaker** read `es.ts` before launch.
+
+## Run it locally
 
 ```sh
 npm install
-npm run check   # typecheck + lint + unit tests
+npm run db:migrate:local      # create the local D1 table
+npm run dev                   # http://localhost:5173 (Worker + site together)
 ```
+
+`.dev.vars` (not committed) holds local secrets. For local work, use Cloudflare's always-pass
+Turnstile test secret:
+
+```sh
+echo 'TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA' > .dev.vars
+```
+
+## Checks
+
+```sh
+npm run check       # typecheck + lint + unit tests + npm audit
+npm run test:e2e    # Playwright: 4 devices × dark/light × EN/ES, a11y (axe), overflow,
+                    # tap-target size, console errors, and a full Spanish booking into D1
+```
+
+Full-page screenshots for visual review land in `test-results/visual/`.
+The first run needs the browser: `npx playwright install chromium`.
+
+## Deploy (Cloudflare)
+
+1. **Database**: `npx wrangler d1 create aac-appointments`, put the printed `database_id` into
+   `wrangler.jsonc`, then run `npm run db:migrate:remote`.
+2. **Turnstile**: create a widget for your domain in the Cloudflare dashboard. Set
+   `TURNSTILE_SITE_KEY` in `wrangler.jsonc` `vars`, and the secret with
+   `npx wrangler secret put TURNSTILE_SECRET_KEY`.
+3. **Email**: enable Email Routing on the domain and verify the owner's inbox. Set `MAIL_FROM` (an
+   address on your domain) and `MAIL_TO`, and also set `destination_address` in the `send_email`
+   binding to the same inbox.
+4. `npm run deploy`
+
+Leads are always saved in D1 first. If an email fails, the request is not lost: it stays with
+`notified = 0`. To see recent requests:
+
+```sh
+npx wrangler d1 execute aac-appointments --remote \
+  --command "SELECT created_at, name, phone, services, visit_date, language, notified FROM appointments ORDER BY created_at DESC LIMIT 20"
+```
+
+## How the code is organized
+
+```
+src/shared/   Pure logic used by both browser and Worker (single source of truth)
+  appointment.ts   validation (allowlists, per-field error codes) — same rules client & server
+  business.ts      business facts (placeholders)       i18n/      EN + ES dictionaries
+  phone.ts dates.ts services.ts cities.ts result.ts seo.ts
+src/worker/   Cloudflare Worker — only /api/* reaches it
+  index.ts         wires real side effects into the pure handler
+  handlers/appointments.ts   rate limit → type/size → JSON → honeypot → Turnstile → validate → D1 → email
+  http.ts router.ts turnstile.ts db.ts mime.ts mailer.ts
+src/client/   React + MUI app
+  sections/ (landing page)   estimate/ (wizard + pure reducer)   layout/   theme/   prefs/   routing/
+migrations/   D1 schema       public/_headers   security headers (CSP, HSTS, …)
+tests/unit, tests/worker (Vitest)   tests/e2e (Playwright)
+```
+
+## Security notes (OWASP)
+
+- **Input validation**: allowlists for every choice, plus length limits, control-character
+  stripping, and US phone and ZIP rules. The same validator runs in the browser and on the server.
+- **Injection**:
+  - SQL uses D1 prepared statements only.
+  - Email header values are stripped of line breaks, and the email body is plain text.
+  - JSON-LD is escaped.
+  - Raw HTML is banned by lint (`dangerouslySetInnerHTML`, `eval`).
+- **Abuse**: Turnstile is verified server-side, plus a per-IP rate limit (5 per minute), a honeypot
+  field, and an 8 KB body limit.
+- **Headers**:
+  - Strict CSP with no inline scripts. `style-src 'unsafe-inline'` is required by MUI/Emotion — a
+    documented trade-off.
+  - HSTS, `frame-ancestors 'none'`, `nosniff`, a restrictive Permissions-Policy, and COOP.
+- **Errors**: API responses are generic RFC 9457 problem JSON. Logs contain event names and IDs
+  only, never names, phones or addresses.
+- **Secrets**: only public values are in `wrangler.jsonc`. The Turnstile secret is a Wrangler
+  secret, and the email binding is locked to one recipient.

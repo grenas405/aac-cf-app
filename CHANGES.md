@@ -4,7 +4,68 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
-### Added
+### Added — website and estimate wizard
+- Landing page:
+  - hero with the brand scrim
+  - 7 service photo cards with detail dialogs, plus a "not sure what you need?" card
+  - how it works
+  - why us (credentials shown only when real values are configured)
+  - Oklahoma weather know-how (red clay, freeze–thaw, hail, heat)
+  - service-area cities
+  - Facebook / real-reviews band
+  - FAQ, final call to action, footer
+- Five-step estimate wizard at `/estimate`, one question per screen:
+  - photo choices for the work
+  - big day buttons instead of a calendar
+  - city buttons and ZIP
+  - name, auto-formatting phone, and call / text / WhatsApp preference
+  - review screen with "Change" buttons
+  - sticky Back/Next bar, plain-language errors that scroll into view
+  - draft kept for the browser tab, Turnstile, honeypot, and a success screen
+- `?service=` pre-selects a trade from its service card.
+- EN/ES toggle:
+  - order of choice: `?lang=` link → saved choice → browser language
+  - Spanish uses "usted" and everyday Mexican terms (tablaroca, banquetas, cocheras, regadera)
+  - weekdays are always named, so "Mañana" (tomorrow) is never confused with "En la mañana" (morning)
+- Dark/light toggle, dark by default. It is applied before first paint by `public/theme-init.js`
+  (an external file, so the CSP needs no inline scripts).
+- Mobile: a sticky bottom action bar (Call / Free Estimate), every tap target at least 44 px, root
+  text around 19 px, and Atkinson Hyperlegible Next for readability.
+- SEO and sharing:
+  - JSON-LD `HomeAndConstructionBusiness` generated from `business.ts` at build time
+  - Open Graph card, manifest, robots.txt, security.txt
+- `public/_headers`: strict CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP,
+  and long caching for hashed assets.
+- Playwright suite (50 checks):
+  - 4 device profiles (320 px iPhone SE, Pixel 7, iPad, 1440 px desktop) × dark/light × EN/ES
+  - checks: axe (serious/critical), horizontal overflow, tap-target size, console errors
+  - preferences, service-card flow, not-found page
+  - a full Spanish booking verified in D1
+- Unit tests for the wizard reducer, untrusted draft parsing, response classification, routes,
+  language resolution and JSON-LD escaping (46 unit tests total).
+- `npm run check` now includes `npm audit` (production dependencies, high severity).
+
+### Changed
+- Pinned `@cloudflare/vite-plugin` to 1.x. Version 2.x requires the new `cloudflare.config.ts` and
+  no longer reads `wrangler.jsonc`.
+- Replaced the deprecated `@cloudflare/vitest-pool-workers`. Handlers take injected dependencies,
+  so they are tested in plain Vitest; real D1 is exercised by the e2e booking test.
+- The `send_email` binding is locked to a single destination address.
+
+### Fixed (found in the Playwright visual review)
+- Header wordmark wrapped and clipped at 320 px. It is now visually hidden there, but kept for
+  screen readers.
+- The mobile action bar could cover the hero's main button. The hero now has padding for it.
+- Floating labels cut off long Spanish text. All fields now use large labels above the box.
+- On selected photo cards, the checkmark collided with the label. It is now a badge on the photo.
+- The service dialog on short phones left no room for its details. The photo now scrolls with the
+  content, and on phones a single main action is shown.
+- Numeric `borderRadius` values were multiplied by the theme (pills instead of cards).
+- Label-in-name (WCAG 2.5.3) issues on the logo link and EN/ES buttons.
+- Spanish nav labels wrapped on desktop. The tablet hero was too dark and bottom-heavy.
+- Low-contrast crimson outline text on navy. Outlined buttons now use the steel color.
+
+### Added — foundation
 - Project scaffold: Vite 8 + React 19 + MUI 9 SPA served by a Cloudflare Worker with static assets
   (`@cloudflare/vite-plugin`), strict TypeScript, ESLint (bans classes, `eval`, and
   `dangerouslySetInnerHTML`), Vitest.

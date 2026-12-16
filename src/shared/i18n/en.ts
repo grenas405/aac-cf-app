@@ -32,11 +32,14 @@ export const en = {
   services: {
     eyebrow: 'What we do',
     title: 'Seven trades. One team.',
-    subtitle: 'Tap a service to see what is included.',
+    subtitle: 'Choose a service to see what is included.',
     learn: 'See what is included',
     request: 'Ask for this service',
     close: 'Close',
     includes: 'What is included',
+    ctaTitle: 'Not sure what you need?',
+    ctaBody: 'Tell us about the job. We will look at it and tell you what it takes. The visit is free.',
+    ctaButton: 'Get a free estimate',
     items: {
       concrete: {
         title: 'Concrete',
@@ -161,6 +164,8 @@ export const en = {
     eyebrow: 'Our neighbors say',
     title: 'Reviews',
     facebook: 'See us on Facebook',
+    facebookTitle: 'See our latest work',
+    facebookBody: 'We post photos of finished jobs around Oklahoma City on our Facebook page.',
   },
   faq: {
     eyebrow: 'Good to know',
@@ -203,6 +208,7 @@ export const en = {
     change: 'Change',
     preferCall: 'Prefer to call? Tap here',
     close: 'Close',
+    retry: 'Try again',
     steps: {
       service: {
         title: 'What work do you need?',
@@ -216,7 +222,6 @@ export const en = {
         morning: 'Morning',
         afternoon: 'Afternoon',
         any: 'Any time',
-        today: 'Today',
       },
       where: {
         title: 'Where is the work?',

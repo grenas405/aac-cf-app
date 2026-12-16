@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "All Around Construction — bilingual estimate app for the Oklahoma City metro, on Cloudflare Workers.",
+  "description": "All Around Construction \u2014 bilingual estimate app for the Oklahoma City metro, on Cloudflare Workers.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,10 +14,11 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run audit",
     "db:migrate:local": "wrangler d1 migrations apply aac-appointments --local",
     "db:migrate:remote": "wrangler d1 migrations apply aac-appointments --remote",
-    "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts"
+    "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts",
+    "audit": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -31,7 +32,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vite-plugin": "^2.1.0",
+    "@cloudflare/vite-plugin": "^1.72.2",
     "@cloudflare/workers-types": "^5.20261214.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",

@@ -36,11 +36,14 @@ export const es: Widen<typeof en> = {
   services: {
     eyebrow: 'Lo que hacemos',
     title: 'Siete oficios. Un solo equipo.',
-    subtitle: 'Toque un servicio para ver lo que incluye.',
+    subtitle: 'Escoja un servicio para ver lo que incluye.',
     learn: 'Ver lo que incluye',
     request: 'Pedir este servicio',
     close: 'Cerrar',
     includes: 'Lo que incluye',
+    ctaTitle: '¿No sabe bien qué necesita?',
+    ctaBody: 'Cuéntenos del trabajo. Lo revisamos y le decimos qué se necesita. La visita es gratis.',
+    ctaButton: 'Pedir cotización gratis',
     items: {
       concrete: {
         title: 'Concreto',
@@ -165,6 +168,8 @@ export const es: Widen<typeof en> = {
     eyebrow: 'Lo que dicen nuestros vecinos',
     title: 'Opiniones',
     facebook: 'Visítenos en Facebook',
+    facebookTitle: 'Vea nuestros trabajos',
+    facebookBody: 'En nuestra página de Facebook subimos fotos de trabajos terminados en Oklahoma City.',
   },
   faq: {
     eyebrow: 'Bueno saber',
@@ -207,6 +212,7 @@ export const es: Widen<typeof en> = {
     change: 'Cambiar',
     preferCall: '¿Prefiere llamar? Toque aquí',
     close: 'Cerrar',
+    retry: 'Intentar otra vez',
     steps: {
       service: {
         title: '¿Qué trabajo necesita?',
@@ -220,7 +226,6 @@ export const es: Widen<typeof en> = {
         morning: 'En la mañana',
         afternoon: 'En la tarde',
         any: 'Cualquier hora',
-        today: 'Hoy',
       },
       where: {
         title: '¿Dónde es el trabajo?',

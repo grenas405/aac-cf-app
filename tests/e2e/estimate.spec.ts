@@ -1,0 +1,61 @@
+import { execFileSync } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+
+/** Spanish, phone-sized, start to finish — the path a first-time customer takes. */
+test('a customer can request an estimate in Spanish', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  test.skip(testInfo.project.name !== 'pixel-7' && testInfo.project.name !== 'desktop', 'run on one phone + desktop');
+  const name = `Prueba E2E ${testInfo.project.name} ${Date.now()}`;
+
+  await page.goto('/estimate?lang=es');
+  await expect(page.getByText('Paso 1 de 5')).toBeVisible();
+
+  // Step 1: Next without choosing shows a plain-language error.
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page.getByRole('alert').first()).toContainText('Por favor toque al menos un tipo de trabajo');
+  await page.getByRole('checkbox', { name: /Azulejo/ }).click();
+  await page.getByRole('checkbox', { name: /Pintura/ }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // Step 2: a day and a time.
+  await expect(page.getByText('Paso 2 de 5')).toBeVisible();
+  await page.getByRole('radiogroup').first().getByRole('radio').nth(1).click();
+  await page.getByRole('radio', { name: /En la mañana/ }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // Step 3: city + ZIP.
+  await page.getByRole('radio', { name: 'Moore' }).click();
+  await page.getByLabel('Código postal').fill('73160');
+  await expect(page.getByLabel('Código postal')).toHaveValue('73160');
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // Step 4: a bad phone number first, then the fix.
+  await page.getByLabel('Su nombre').fill(name);
+  await page.getByLabel('Número de teléfono').fill('405555');
+  await page.getByRole('radio', { name: /WhatsApp/ }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page.getByText('Revise su número de teléfono')).toBeInViewport();
+  await page.getByLabel('Número de teléfono').fill('4055550123');
+  await expect(page.getByLabel('Número de teléfono')).toHaveValue('(405) 555-0123');
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // Step 5: review, Turnstile (always-pass test key), send.
+  await expect(page.getByRole('heading', { name: 'Revise su solicitud' })).toBeVisible();
+  await expect(page.getByText('Azulejo y piso')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Enviar mi solicitud' });
+  await expect(send).toBeEnabled({ timeout: 20_000 });
+  await page.screenshot({ path: `test-results/visual/${testInfo.project.name}-estimate-review-es.png`, fullPage: true });
+  await send.click();
+
+  await expect(page.getByRole('heading', { name: '¡Gracias! Recibimos su solicitud.' })).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: `test-results/visual/${testInfo.project.name}-estimate-success-es.png`, fullPage: true });
+
+  // The lead is really in D1.
+  const out = execFileSync(
+    'npx',
+    ['wrangler', 'd1', 'execute', 'aac-appointments', '--local', '--json', '--command', 'SELECT name, services, language, phone FROM appointments ORDER BY created_at DESC LIMIT 5'],
+    { encoding: 'utf8' },
+  );
+  const rows = (JSON.parse(out) as Array<{ results: Array<Record<string, string>> }>)[0]?.results ?? [];
+  expect(rows.find((row) => row['name'] === name)).toMatchObject({ services: 'paint,tile', language: 'es', phone: '4055550123' });
+});

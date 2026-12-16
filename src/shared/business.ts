@@ -13,6 +13,8 @@ export type Review = {
 
 export type Business = {
   readonly name: string;
+  /** Public site origin, e.g. "https://allaroundconstructionokc.com". Used for canonical/OG URLs. */
+  readonly siteUrl: string | null;
   readonly tagline: { readonly en: string; readonly es: string };
   readonly facebookUrl: string;
   /** 10 digits, e.g. "4055550123". null until the real number is provided. */
@@ -31,6 +33,7 @@ export type Business = {
 
 export const business: Business = {
   name: 'All Around Construction',
+  siteUrl: null,
   tagline: { en: 'Remodeling • Building Dreams', es: 'Remodelación • Construyendo Sueños' },
   facebookUrl: 'https://www.facebook.com/profile.php?id=61557798959721',
   phone: null,
