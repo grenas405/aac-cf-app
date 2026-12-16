@@ -3,9 +3,12 @@ export interface Env {
   readonly DB: D1Database;
   readonly MAIL: SendEmail;
   readonly LIMITER: RateLimit;
+  readonly ADMIN_LIMITER: RateLimit;
   readonly ASSETS: Fetcher;
   readonly TURNSTILE_SITE_KEY: string;
   readonly TURNSTILE_SECRET_KEY: string;
   readonly MAIL_FROM: string;
   readonly MAIL_TO: string;
+  /** Secret, set in the Cloudflare dashboard. Undefined until it is set: the dashboard then stays off. */
+  readonly ADMIN_PASSWORD?: string;
 }

@@ -4,6 +4,25 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — owner dashboard
+- `/admin`: a phone-first, EN/ES dashboard for the owner, loaded as a separate chunk.
+  - Login with the `ADMIN_PASSWORD` Worker secret (set in the Cloudflare dashboard).
+  - Requests by status (New, Contacted, Scheduled, Done, Cancelled, All) with counts, and a
+    warning when emails were not sent.
+  - One-tap Call, plus Text or WhatsApp to match the customer's choice.
+  - Request page: status buttons, private notes, a map link, and "send the email again".
+- API under `/api/admin/*`: login, logout, session, list (keyset paging), get, update, resend email.
+  Signed `__Host-` session cookie, constant-time password check, `ADMIN_LIMITER` rate limit,
+  Origin check on writes, and fail-closed when the secret is missing or short.
+- Migration `0002_admin.sql`: `status`, `admin_notes`, `updated_at` and a status index.
+- `X-Robots-Tag: noindex` for `/admin`.
+- Tests: session tokens, routes, every admin API path, shared admin rules, and an e2e owner flow.
+
+### Changed
+- README: Email setup now follows Cloudflare's current Email Service dashboard (Email Sending is
+  separate from Email Routing).
+- The JSON body reader moved to `src/worker/body.ts`, shared by the public and admin APIs.
+
 ### Added — website and estimate wizard
 - Landing page:
   - hero with the brand scrim

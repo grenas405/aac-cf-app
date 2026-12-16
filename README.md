@@ -39,12 +39,14 @@ npm run db:migrate:local      # create the local D1 table
 npm run dev                   # http://localhost:5173 (Worker + site together)
 ```
 
-`.dev.vars` (not committed) holds local secrets. For local work, use Cloudflare's always-pass
-Turnstile test secret:
+`.dev.vars` (not committed) holds local secrets: Cloudflare's always-pass Turnstile test secret and
+a local owner-dashboard password. Create it from the example:
 
 ```sh
-echo 'TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA' > .dev.vars
+cp .dev.vars.example .dev.vars
 ```
+
+The owner dashboard is at http://localhost:5173/admin (password: `ADMIN_PASSWORD` in `.dev.vars`).
 
 ## Checks
 
@@ -94,6 +96,19 @@ The first run needs the browser: `npx playwright install chromium`.
    already gets its mail from another provider, skip it, because it replaces that provider's MX
    records.
 4. `npm run deploy`
+5. **Owner dashboard** (Cloudflare dashboard). It stays switched off until its password is set.
+   1. Open the **aac-cf-app** Worker, then **Settings** → **Variables and Secrets** → **Add**.
+   2. **Type**: **Secret** (not Text). **Variable name**: `ADMIN_PASSWORD`. **Value**: a password of
+      at least 16 characters; let a password manager generate and keep it. Save it; the Worker
+      picks it up right away.
+
+      Use **Secret**, not **Text**: a Text variable is shown in the dashboard, and the next
+      `npm run deploy` removes it because it is not in `wrangler.jsonc`.
+   3. Open `https://<your-domain>/admin` and log in.
+
+   To log out every device (for example, after losing a phone), change the secret's value.
+   The database changes the dashboard needs are part of `npm run db:migrate:remote` (step 1); on a
+   database created before the dashboard existed, run it again.
 
 After deploying, submit a test estimate. Leads are always saved in D1 first. If an email fails,
 the request is not lost: it stays with `notified = 0`, and the **Logs** tab of the `aac-cf-app` Worker in
@@ -120,9 +135,11 @@ src/shared/   Pure logic used by both browser and Worker (single source of truth
 src/worker/   Cloudflare Worker — only /api/* reaches it
   index.ts         wires real side effects into the pure handler
   handlers/appointments.ts   rate limit → type/size → JSON → honeypot → Turnstile → validate → D1 → email
-  http.ts router.ts turnstile.ts db.ts mime.ts mailer.ts
+  admin/           owner dashboard API: session.ts (signed cookie), handlers.ts, db.ts
+  http.ts router.ts body.ts turnstile.ts db.ts mime.ts mailer.ts
 src/client/   React + MUI app
   sections/ (landing page)   estimate/ (wizard + pure reducer)   layout/   theme/   prefs/   routing/
+  admin/           owner dashboard at /admin (separate chunk, loaded only there)
 migrations/   D1 schema       public/_headers   security headers (CSP, HSTS, …)
 tests/unit, tests/worker (Vitest)   tests/e2e (Playwright)
 ```
@@ -144,5 +161,17 @@ tests/unit, tests/worker (Vitest)   tests/e2e (Playwright)
   - HSTS, `frame-ancestors 'none'`, `nosniff`, a restrictive Permissions-Policy, and COOP.
 - **Errors**: API responses are generic RFC 9457 problem JSON. Logs contain event names and IDs
   only, never names, phones or addresses.
-- **Secrets**: only public values are in `wrangler.jsonc`. The Turnstile secret is a Wrangler
-  secret, and the email binding is locked to one recipient.
+- **Secrets**: only public values are in `wrangler.jsonc`. The Turnstile secret and
+  `ADMIN_PASSWORD` are Worker secrets, and the email binding is locked to one recipient.
+- **Owner dashboard** (`/admin`, `/api/admin/*`):
+  - Off (503) unless `ADMIN_PASSWORD` is set and at least 16 characters long.
+  - The password is checked in constant time. Wrong passwords wait 1 second, and login is limited
+    to 5 tries per minute per IP (`ADMIN_LIMITER`).
+  - The session is a signed cookie (HMAC-SHA256 keyed by the password, 12 hours):
+    `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Strict`. There is no session table; changing
+    the password ends every session.
+  - Writes also require an `Origin` header matching the site (a second CSRF layer).
+  - Customer details are returned only with a valid session, always `Cache-Control: no-store`.
+    Pages under `/admin` send `X-Robots-Tag: noindex`.
+  - Optional extra layer: put `/admin*` and `/api/admin/*` behind Cloudflare Access (Zero Trust)
+    with an email one-time code. It needs no code change.

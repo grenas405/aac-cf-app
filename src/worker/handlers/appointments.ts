@@ -1,7 +1,8 @@
 import { validateAppointment, type Appointment } from '../../shared/appointment';
 import { isoDateInZone } from '../../shared/dates';
-import { err, ok, type Result } from '../../shared/result';
-import { json, problem, type ProblemCode } from '../http';
+import type { Result } from '../../shared/result';
+import { BODY_ERROR_STATUS, readJsonObject } from '../body';
+import { json, problem } from '../http';
 
 export const MAX_BODY_BYTES = 8 * 1024;
 
@@ -27,36 +28,6 @@ export type AppointmentDeps = {
   readonly log: (event: string, context?: Readonly<Record<string, string | number>>) => void;
 };
 
-type BodyError = Extract<ProblemCode, 'unsupported_media_type' | 'payload_too_large' | 'bad_json'>;
-
-const BODY_ERROR_STATUS: Readonly<Record<BodyError, number>> = {
-  unsupported_media_type: 415,
-  payload_too_large: 413,
-  bad_json: 400,
-};
-
-const readJsonObject = async (
-  request: Request,
-): Promise<Result<Readonly<Record<string, unknown>>, BodyError>> => {
-  const contentType = (request.headers.get('Content-Type') ?? '').toLowerCase();
-  if (!contentType.startsWith('application/json')) return err('unsupported_media_type');
-
-  const declared = Number(request.headers.get('Content-Length') ?? '0');
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return err('payload_too_large');
-
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return err('payload_too_large');
-
-  try {
-    const data: unknown = JSON.parse(text);
-    return typeof data === 'object' && data !== null && !Array.isArray(data)
-      ? ok(data as Record<string, unknown>)
-      : err('bad_json');
-  } catch {
-    return err('bad_json');
-  }
-};
-
 const stringField = (fields: Readonly<Record<string, unknown>>, key: string): string => {
   const value = fields[key];
   return typeof value === 'string' ? value : '';
@@ -77,7 +48,7 @@ export const handleCreateAppointment = async (
     return problem(429, 'rate_limited', { headers: { 'Retry-After': '60' } });
   }
 
-  const body = await readJsonObject(request);
+  const body = await readJsonObject(request, MAX_BODY_BYTES);
   if (!body.ok) return problem(BODY_ERROR_STATUS[body.error], body.error);
   const fields = body.value;
 

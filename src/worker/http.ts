@@ -2,6 +2,8 @@ import type { FieldErrors } from '../shared/appointment';
 
 export type ProblemCode =
   | 'not_found'
+  | 'unauthorized'
+  | 'forbidden'
   | 'method_not_allowed'
   | 'unsupported_media_type'
   | 'payload_too_large'
@@ -10,10 +12,14 @@ export type ProblemCode =
   | 'captcha_failed'
   | 'validation_failed'
   | 'unavailable'
+  | 'mail_failed'
+  | 'not_configured'
   | 'server_error';
 
 const TITLES: Readonly<Record<ProblemCode, string>> = {
   not_found: 'Not found',
+  unauthorized: 'Login required',
+  forbidden: 'Forbidden',
   method_not_allowed: 'Method not allowed',
   unsupported_media_type: 'Unsupported media type',
   payload_too_large: 'Payload too large',
@@ -22,6 +28,8 @@ const TITLES: Readonly<Record<ProblemCode, string>> = {
   captcha_failed: 'Verification failed',
   validation_failed: 'Validation failed',
   unavailable: 'Temporarily unavailable',
+  mail_failed: 'Email could not be sent',
+  not_configured: 'Not configured',
   server_error: 'Server error',
 };
 

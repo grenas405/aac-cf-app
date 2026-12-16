@@ -5,6 +5,8 @@ import { formatNational, toE164 } from '../shared/phone';
 export const telHref = (digits: string | null = business.phone): string | null =>
   digits ? `tel:${toE164(digits)}` : null;
 
+export const smsHref = (digits: string): string => `sms:${toE164(digits)}`;
+
 export const whatsappHref = (digits: string | null = business.whatsapp): string | null =>
   digits ? `https://wa.me/1${digits}` : null;
 

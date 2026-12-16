@@ -1,6 +1,6 @@
 # Plan: owner admin dashboard
 
-Status: **proposed**, not started.
+Status: **built** (see CHANGES.md). The password is set in the Cloudflare dashboard (README, Deploy step 5), not with `wrangler secret put`.
 
 ## Goal
 
