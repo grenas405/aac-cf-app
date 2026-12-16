@@ -7,7 +7,8 @@ Sheetrock · Tile**.
 Built for people who are not comfortable with technology: big text, big buttons, one question per
 screen, photo choices instead of typing, and Spanish written for customers from rural Mexico.
 
-- **Runs on** Cloudflare Workers (static assets + a small API), D1 database, Turnstile, Email Routing
+- **Runs on** Cloudflare Workers (static assets + a small API), D1 database, Turnstile, Email Service
+  (Email Sending)
 - **UI** React 19 + Material UI 9, dark mode by default with a light toggle, EN/ES toggle
 - **No classes, no globals**: small pure functions; side effects only at the edges; errors are values
 
@@ -63,13 +64,46 @@ The first run needs the browser: `npx playwright install chromium`.
 2. **Turnstile**: create a widget for your domain in the Cloudflare dashboard. Set
    `TURNSTILE_SITE_KEY` in `wrangler.jsonc` `vars`, and the secret with
    `npx wrangler secret put TURNSTILE_SECRET_KEY`.
-3. **Email**: enable Email Routing on the domain and verify the owner's inbox. Set `MAIL_FROM` (an
-   address on your domain) and `MAIL_TO`, and also set `destination_address` in the `send_email`
-   binding to the same inbox.
+3. **Email** (Cloudflare dashboard). The Worker only ever emails the owner's verified inbox, which
+   works on the Workers Free plan at no cost. Your domain must use Cloudflare DNS.
+   1. **Verify the owner's inbox**: **Compute** → **Email Service** → **Email Routing** →
+      **Destination Addresses**. Add the inbox where new requests should arrive, then open the email
+      Cloudflare sends there and click **Verify email address**. On the free plan, the Worker can
+      send only to verified addresses.
+   2. **Set the domain up to send**: **Compute** → **Email Service** → **Email Sending** →
+      **Onboard Domain**. Pick your domain, review the DNS records, then click **Done**. Email
+      Sending is separate from Email Routing; onboarding only Email Routing does not allow sending.
+      Cloudflare adds these records itself:
+      - `cf-bounce.<your-domain>`: MX and SPF records, for bounced mail.
+      - `cf-bounce._domainkey.<your-domain>`: a DKIM key.
+      - `_dmarc.<your-domain>`: `v=DMARC1; p=reject;`, only if you have no DMARC record yet. If
+        something else sends mail as your domain (Google Workspace, a newsletter tool), check that it
+        still works afterwards, because this policy can make receivers reject its mail.
+   3. **Check the records**: **Email Sending** → **Settings** → **DNS records**. Each record should
+      show **Locked** or **Unlocked**; either means it is set up. This usually takes 5–15 minutes, and
+      can take up to 24 hours.
+   4. **Fill in `wrangler.jsonc`**:
+      - `MAIL_FROM`: the sender, for example `estimates@<your-domain>`. It must be on the domain from
+        step 2, but it does not need to be a real mailbox.
+      - `MAIL_TO`: the inbox you verified in step 1.
+      - `destination_address` in the `send_email` block: the same verified inbox. This keeps the
+        Worker from ever emailing anyone else.
+
+   You only need **Onboard Domain** under **Email Routing** to *receive* mail at your domain (for
+   example, forwarding `info@<your-domain>` to Gmail); the Worker does not need it. If your domain
+   already gets its mail from another provider, skip it, because it replaces that provider's MX
+   records.
 4. `npm run deploy`
 
-Leads are always saved in D1 first. If an email fails, the request is not lost: it stays with
-`notified = 0`. To see recent requests:
+After deploying, submit a test estimate. Leads are always saved in D1 first. If an email fails,
+the request is not lost: it stays with `notified = 0`, and the **Logs** tab of the `aac-cf-app` Worker in
+the dashboard shows a `notify_failed` event (with the request ID only). Check these first:
+
+- `MAIL_TO` is not a verified inbox (step 3.1), or does not match `destination_address`.
+- Email Sending is not set up yet (step 3.2), or `MAIL_FROM` is not on that domain.
+- The DNS records are not ready yet (step 3.3).
+
+To see recent requests:
 
 ```sh
 npx wrangler d1 execute aac-appointments --remote \
