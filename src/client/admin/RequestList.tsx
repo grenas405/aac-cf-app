@@ -117,6 +117,8 @@ export const RequestList = ({ onUnauthorized }: { readonly onUnauthorized: () =>
         onChange={(_event, value: StatusFilter) => changeFilter(value)}
         variant="scrollable"
         allowScrollButtonsMobile
+        textColor="secondary"
+        indicatorColor="secondary"
         aria-label={t.admin.filterLabel}
         sx={{ mt: 3, borderBottom: 1, borderColor: 'divider' }}
       >
@@ -140,7 +142,7 @@ export const RequestList = ({ onUnauthorized }: { readonly onUnauthorized: () =>
         </Stack>
         {moreError ? <Alert severity="error" sx={{ mt: 2 }}>{moreError}</Alert> : null}
         {next ? (
-          <Button onClick={() => void loadMore()} disabled={loadingMore} variant="outlined" size="large" fullWidth sx={{ mt: 3, minHeight: 52 }}>
+          <Button onClick={() => void loadMore()} disabled={loadingMore} variant="outlined" color="secondary" size="large" fullWidth sx={{ mt: 3, minHeight: 52 }}>
             {loadingMore ? t.admin.loading : t.admin.loadMore}
           </Button>
         ) : null}

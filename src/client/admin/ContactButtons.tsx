@@ -13,7 +13,7 @@ export const ContactButtons = ({ appointment }: { readonly appointment: AdminApp
   const tel = telHref(appointment.phone);
   const wa = whatsappHref(appointment.phone);
   const call = tel ? (
-    <Button key="call" href={tel} variant={appointment.contactMethod === 'call' ? 'contained' : 'outlined'} startIcon={<Phone />} sx={{ minHeight: 48 }}>
+    <Button key="call" href={tel} variant={appointment.contactMethod === 'call' ? 'contained' : 'outlined'} color={appointment.contactMethod === 'call' ? 'primary' : 'secondary'} startIcon={<Phone />} sx={{ minHeight: 48 }}>
       {t.admin.call}
     </Button>
   ) : null;

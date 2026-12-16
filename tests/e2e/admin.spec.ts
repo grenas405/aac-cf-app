@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalOverflow, seriousA11yViolations, smallTapTargets } from './helpers';
+import { expectNoHorizontalOverflow, seedPrefs, seriousA11yViolations, smallTapTargets } from './helpers';
 
 /** The local password comes from .dev.vars, the same file the Worker reads. */
 const adminPassword = (): string | null => {
@@ -26,6 +26,8 @@ test('the owner can log in, work a request and log out', async ({ page, context 
   const id = randomUUID();
   const name = `Owner E2E ${testInfo.project.name} ${Date.now()}`;
   insertRequest(id, name);
+  // The phone runs in light mode and desktop in dark, so both themes get the a11y checks.
+  await seedPrefs(page, { theme: testInfo.project.name === 'pixel-7' ? 'light' : 'dark' });
 
   await page.goto('/admin?lang=en');
   await expect(page.getByRole('heading', { name: 'Owner login' })).toBeVisible();

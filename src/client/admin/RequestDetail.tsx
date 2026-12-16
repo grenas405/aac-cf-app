@@ -114,13 +114,13 @@ const Details = ({
       <Field label={t.admin.place}>
         {placeLabel(t, appointment)}
         <Box>
-          <Button href={mapHref(t, appointment)} target="_blank" rel="noopener noreferrer" startIcon={<MapIcon />} sx={{ mt: 1, minHeight: 44, px: 0 }}>
+          <Button href={mapHref(t, appointment)} target="_blank" rel="noopener noreferrer" color="secondary" startIcon={<MapIcon />} sx={{ mt: 1, minHeight: 44, px: 0 }}>
             {t.admin.map}
           </Button>
         </Box>
       </Field>
       <Field label={t.admin.phone}>
-        <Link href={`tel:${toE164(appointment.phone)}`} sx={{ display: 'inline-block', minHeight: 44, py: 0.5 }}>
+        <Link href={`tel:${toE164(appointment.phone)}`} color="secondary" sx={{ display: 'inline-block', minHeight: 44, py: 0.5 }}>
           {formatNational(appointment.phone)}
         </Link>{' '}
         · {interpolate(t.admin.prefers, { method: t.admin.methods[appointment.contactMethod] })}
@@ -160,7 +160,7 @@ const Details = ({
 
       {appointment.notified ? null : (
         <Box>
-          <Button onClick={resend} disabled={busy !== null} variant="outlined" startIcon={<Send />} sx={{ minHeight: 48 }}>
+          <Button onClick={resend} disabled={busy !== null} variant="outlined" color="secondary" startIcon={<Send />} sx={{ minHeight: 48 }}>
             {busy === 'email' ? t.admin.resending : t.admin.resend}
           </Button>
         </Box>
@@ -176,7 +176,7 @@ export const RequestDetail = ({ id, onUnauthorized }: { readonly id: string; rea
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
-      <Button href={ADMIN_PATH} onClick={linkHandler(ADMIN_PATH)} startIcon={<ArrowBack />} sx={{ minHeight: 48, px: 1 }}>
+      <Button href={ADMIN_PATH} onClick={linkHandler(ADMIN_PATH)} color="secondary" startIcon={<ArrowBack />} sx={{ minHeight: 48, px: 1 }}>
         {t.admin.back}
       </Button>
       {loaded.result === null ? <Typography sx={{ mt: 3 }}>{t.admin.loading}</Typography> : null}
