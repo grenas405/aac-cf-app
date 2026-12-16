@@ -8,7 +8,7 @@ import type { FieldErrors, TimeSlot } from '../../../shared/appointment';
 import { formatDay, nextWorkDays } from '../../../shared/dates';
 import { ChoiceButton } from '../../components/ChoiceButton';
 import { localeFor, useLanguage } from '../../prefs/language';
-import { FieldMessage } from '../FieldMessage';
+import { FieldMessage } from '../../components/FieldMessage';
 import { errorText } from '../messages';
 import { StepHeading } from '../StepHeading';
 

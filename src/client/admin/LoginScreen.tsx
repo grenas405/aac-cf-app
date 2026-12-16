@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import Visibility from '@mui/icons-material/VisibilityRounded';
 import VisibilityOff from '@mui/icons-material/VisibilityOffRounded';
 import { useState, type FormEvent } from 'react';
-import { FieldMessage } from '../estimate/FieldMessage';
+import { FieldMessage } from '../components/FieldMessage';
 import { useLanguage } from '../prefs/language';
 import { login } from './api';
 import { adminErrorText } from './messages';

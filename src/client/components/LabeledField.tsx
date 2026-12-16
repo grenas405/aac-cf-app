@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { InputHTMLAttributes } from 'react';
-import { HelperWithIcon } from '../estimate/FieldMessage';
+import { HelperWithIcon } from './FieldMessage';
 
 type Props = {
   readonly id: string;

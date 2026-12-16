@@ -8,7 +8,7 @@ import { digitsOnly } from '../../../shared/phone';
 import { ChoiceButton } from '../../components/ChoiceButton';
 import { useLanguage } from '../../prefs/language';
 import { LabeledField } from '../../components/LabeledField';
-import { FieldMessage } from '../FieldMessage';
+import { FieldMessage } from '../../components/FieldMessage';
 import { errorText } from '../messages';
 import { StepHeading } from '../StepHeading';
 

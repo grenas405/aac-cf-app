@@ -4,7 +4,7 @@ import type { FieldErrors } from '../../../shared/appointment';
 import { SERVICE_IDS, serviceImage, type ServiceId } from '../../../shared/services';
 import { ChoiceButton } from '../../components/ChoiceButton';
 import { useLanguage } from '../../prefs/language';
-import { FieldMessage } from '../FieldMessage';
+import { FieldMessage } from '../../components/FieldMessage';
 import { errorText } from '../messages';
 import { StepHeading } from '../StepHeading';
 
