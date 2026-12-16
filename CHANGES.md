@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Changed — file layout cleanup (no behavior change)
+- The public form API now lives in `src/worker/appointments/` (`handler.ts`, `db.ts`), next to
+  `src/worker/admin/`.
+- `FieldMessage` moved to `src/client/components/`, since the wizard and the admin login share it.
+- `parseSiteKey` moved to `estimate/submit.ts` with the other API response parsers.
+- `tsconfig.node.json` type-checks all of `src/client`, so unit tests can import any client file.
+- Removed the unused `public/images/logo-transparent.png` (the original stays in `assets/images/`)
+  and the unused `cf-typegen` script.
+- `docs/plans/admin-dashboard.md` is now a short design record.
+
 ### Changed — Turnstile temporarily off
 - Turnstile is optional. With no `TURNSTILE_SITE_KEY`, `/api/config` returns
   `turnstileSiteKey: null`, the form enables Send without a check, and the server skips
