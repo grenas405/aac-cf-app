@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyResponse } from '../../src/client/estimate/submit';
-import { parseSiteKey } from '../../src/client/estimate/useTurnstile';
+import { classifyResponse, parseSiteKey } from '../../src/client/estimate/submit';
 import {
   firstStepWithErrors,
   initWizard,

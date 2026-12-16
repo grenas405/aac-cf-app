@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Language } from '../../shared/appointment';
+import { parseSiteKey } from './submit';
 
 type TurnstileApi = {
   readonly render: (container: HTMLElement, options: Record<string, unknown>) => string;
@@ -32,14 +33,6 @@ const loadTurnstile = (): Promise<TurnstileApi> => {
     document.head.appendChild(script);
   });
   return scriptPromise;
-};
-
-/** Pure: the /api/config body → a site key, 'disabled' (no key configured), or null (bad response). */
-export const parseSiteKey = (data: unknown): string | 'disabled' | null => {
-  if (typeof data !== 'object' || data === null || !('turnstileSiteKey' in data)) return null;
-  const key = (data as { turnstileSiteKey?: unknown }).turnstileSiteKey;
-  if (key === null || key === '') return 'disabled';
-  return typeof key === 'string' ? key : null;
 };
 
 const fetchSiteKey = async (): Promise<string | 'disabled' | null> => {

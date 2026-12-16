@@ -34,3 +34,11 @@ export const postAppointment = async (
     return err({ kind: 'network' });
   }
 };
+
+/** Pure: the /api/config body → a site key, 'disabled' (no key configured), or null (bad response). */
+export const parseSiteKey = (data: unknown): string | 'disabled' | null => {
+  if (typeof data !== 'object' || data === null || !('turnstileSiteKey' in data)) return null;
+  const key = (data as { turnstileSiteKey?: unknown }).turnstileSiteKey;
+  if (key === null || key === '') return 'disabled';
+  return typeof key === 'string' ? key : null;
+};
