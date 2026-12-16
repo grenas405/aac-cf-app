@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "aac-appointments",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f30ce5d0-48df-4c57-a3cd-3da856523524",
       "migrations_dir": "migrations"
     }
   ],
