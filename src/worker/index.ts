@@ -9,7 +9,7 @@ import { handleCreateAppointment, type AppointmentDeps } from './handlers/appoin
 import { json, problem } from './http';
 import { sendOwnerEmail } from './mailer';
 import { matchRoute } from './router';
-import { verifyTurnstile } from './turnstile';
+import { captchaCheck } from './turnstile';
 
 const log = (event: string, context: Readonly<Record<string, string | number>> = {}): void =>
   console.log(JSON.stringify({ event, ...context }));
@@ -46,7 +46,7 @@ const appointmentDeps = (env: Env): AppointmentDeps => ({
   newId: () => crypto.randomUUID(),
   clientIp: (request) => request.headers.get('CF-Connecting-IP'),
   isRateLimited: (key) => limited(env.LIMITER, key),
-  verifyCaptcha: (token, ip) => verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, ip),
+  verifyCaptcha: captchaCheck(env.TURNSTILE_SITE_KEY, env.TURNSTILE_SECRET_KEY),
   save: (id, appointment, createdAtIso) => insertAppointment(env.DB, id, appointment, createdAtIso),
   notify: notifyOwner(env),
   markNotified: (id) => markNotified(env.DB, id),
@@ -94,7 +94,8 @@ export default {
       case 'config':
         return json(
           200,
-          { turnstileSiteKey: env.TURNSTILE_SITE_KEY },
+          // null tells the form Turnstile is switched off.
+          { turnstileSiteKey: env.TURNSTILE_SITE_KEY || null },
           { 'Cache-Control': 'public, max-age=300' },
         );
       case 'method_not_allowed':

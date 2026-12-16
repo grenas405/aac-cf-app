@@ -6,8 +6,9 @@ export interface Env {
   readonly LIMITER: RateLimit;
   readonly ADMIN_LIMITER: RateLimit;
   readonly ASSETS: Fetcher;
-  readonly TURNSTILE_SITE_KEY: string;
-  readonly TURNSTILE_SECRET_KEY: string;
+  /** Turnstile is optional: with no site key, the form and the server skip the check. */
+  readonly TURNSTILE_SITE_KEY?: string;
+  readonly TURNSTILE_SECRET_KEY?: string;
   readonly MAIL_FROM?: string;
   readonly MAIL_TO?: string;
   /** Secret, set in the Cloudflare dashboard. Undefined until it is set: the dashboard then stays off. */

@@ -11,9 +11,10 @@
   "observability": { "enabled": true },
   "vars": {
     // Public values only. Secrets (TURNSTILE_SECRET_KEY, ADMIN_PASSWORD) are set as Worker secrets.
-    // Real Turnstile widget. Its secret key (same widget) is the TURNSTILE_SECRET_KEY secret.
-    // For local work, .dev.vars uses Cloudflare's always-pass test secret; see README.
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAAGzG-k5mAR4RMYc0"
+    // Turnstile is switched off for now: with no site key, the form sends without a check (the
+    // rate limit and honeypot still apply). To switch it on, add the widget's site key here,
+    //   "TURNSTILE_SITE_KEY": "0x4AAAAAAAGzG-k5mAR4RMYc0",
+    // and set the same widget's secret key as the TURNSTILE_SECRET_KEY secret. See README.
     // Email is switched off for now: requests are saved but not emailed (they stay "Email not
     // sent" in the owner dashboard and can be sent from there later). To switch it on, add
     // "MAIL_FROM" (an address on your Email Sending domain) and "MAIL_TO" (the owner's verified

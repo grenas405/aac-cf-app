@@ -123,11 +123,12 @@ export const EstimateWizard = ({ preselect }: { readonly preselect: ServiceId | 
       dispatch({ type: 'submitFailure', error: { kind: 'validation', fields: prepared.error } });
       return;
     }
-    if (!captcha.token) return;
+    const captchaOff = captcha.status === 'disabled';
+    if (!captchaOff && !captcha.token) return;
     dispatch({ type: 'submitStart' });
     const result = await postAppointment({
       ...toPayload(state.draft, language),
-      turnstileToken: captcha.token,
+      turnstileToken: captcha.token ?? '',
       website: honeypotRef.current?.value ?? '',
     });
     if (result.ok) {
@@ -150,7 +151,7 @@ export const EstimateWizard = ({ preselect }: { readonly preselect: ServiceId | 
 
   const progress = ((state.step + 1) / STEPS.length) * 100;
   const sending = state.status === 'submitting';
-  const canSend = Boolean(captcha.token) && !sending;
+  const canSend = (captcha.status === 'disabled' || Boolean(captcha.token)) && !sending;
 
   return (
     <>

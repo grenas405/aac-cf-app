@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyResponse } from '../../src/client/estimate/submit';
+import { parseSiteKey } from '../../src/client/estimate/useTurnstile';
 import {
   firstStepWithErrors,
   initWizard,
@@ -158,5 +159,16 @@ describe('seo', () => {
     const data = structuredData(business);
     expect(data['telephone']).toBeUndefined();
     expect(data['knowsLanguage']).toEqual(['en', 'es']);
+  });
+});
+
+describe('Turnstile config', () => {
+  it('tells a site key, "switched off" and a bad response apart', () => {
+    expect(parseSiteKey({ turnstileSiteKey: '0x4AAA' })).toBe('0x4AAA');
+    expect(parseSiteKey({ turnstileSiteKey: null })).toBe('disabled');
+    expect(parseSiteKey({ turnstileSiteKey: '' })).toBe('disabled');
+    expect(parseSiteKey({})).toBeNull();
+    expect(parseSiteKey(null)).toBeNull();
+    expect(parseSiteKey({ turnstileSiteKey: 42 })).toBeNull();
   });
 });

@@ -64,9 +64,17 @@ The first run needs the browser: `npx playwright install chromium`.
 
 1. **Database**: `npx wrangler d1 create aac-appointments`, put the printed `database_id` into
    `wrangler.jsonc`, then run `npm run db:migrate:remote`.
-2. **Turnstile**: create a widget for your domain in the Cloudflare dashboard. Set
-   `TURNSTILE_SITE_KEY` in `wrangler.jsonc` `vars`, and the secret with
-   `npx wrangler secret put TURNSTILE_SECRET_KEY`.
+2. **Turnstile** (bot check on the estimate form). **Currently switched off**: with no
+   `TURNSTILE_SITE_KEY`, the form sends without a check; the rate limit and honeypot still apply.
+   To switch it on:
+   1. In the Cloudflare dashboard, create a Turnstile widget. Under **Hostnames**, add every
+      address the site is opened at (for example `aac-cf-app.<subdomain>.workers.dev` and your
+      own domain).
+   2. Put the widget's **Site Key** in `wrangler.jsonc` as `"TURNSTILE_SITE_KEY"` (the line is
+      there, commented out).
+   3. Set the same widget's **Secret Key** as the `TURNSTILE_SECRET_KEY` secret (Worker →
+      **Settings** → **Variables and Secrets**, Type **Secret**). The two keys must come from the
+      same widget, or every request fails with "We could not confirm you are a person".
 3. **Email** (Cloudflare dashboard). **Currently switched off**: `MAIL_FROM`, `MAIL_TO` and the
    `send_email` block are commented out in `wrangler.jsonc`. Requests are still saved, show as
    "Email not sent" in the owner dashboard, and can be sent from there once email is on. To switch

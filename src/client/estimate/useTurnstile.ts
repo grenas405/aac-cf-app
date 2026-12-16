@@ -34,19 +34,26 @@ const loadTurnstile = (): Promise<TurnstileApi> => {
   return scriptPromise;
 };
 
-const fetchSiteKey = async (): Promise<string | null> => {
+/** Pure: the /api/config body → a site key, 'disabled' (no key configured), or null (bad response). */
+export const parseSiteKey = (data: unknown): string | 'disabled' | null => {
+  if (typeof data !== 'object' || data === null || !('turnstileSiteKey' in data)) return null;
+  const key = (data as { turnstileSiteKey?: unknown }).turnstileSiteKey;
+  if (key === null || key === '') return 'disabled';
+  return typeof key === 'string' ? key : null;
+};
+
+const fetchSiteKey = async (): Promise<string | 'disabled' | null> => {
   try {
     const response = await fetch('/api/config');
     if (!response.ok) return null;
-    const data: unknown = await response.json();
-    const key = (data as { turnstileSiteKey?: unknown } | null)?.turnstileSiteKey;
-    return typeof key === 'string' && key.length > 0 ? key : null;
+    return parseSiteKey(await response.json());
   } catch {
     return null;
   }
 };
 
-export type TurnstileStatus = 'loading' | 'ready' | 'error';
+/** 'disabled': the site has no Turnstile key configured, so no check is needed to send. */
+export type TurnstileStatus = 'loading' | 'ready' | 'error' | 'disabled';
 
 /** Renders the Turnstile widget into `container` and exposes the latest token. */
 export const useTurnstile = (
@@ -73,6 +80,10 @@ export const useTurnstile = (
 
     const mount = async () => {
       const siteKey = await fetchSiteKey();
+      if (siteKey === 'disabled') {
+        update(null, 'disabled');
+        return;
+      }
       const api = siteKey ? await loadTurnstile().catch(() => null) : null;
       const node = container.current;
       if (cancelled) return;

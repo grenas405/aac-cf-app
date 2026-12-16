@@ -8,7 +8,7 @@ import {
 } from '../../src/worker/handlers/appointments';
 import { buildRawEmail, headerSafe } from '../../src/worker/mime';
 import { matchRoute } from '../../src/worker/router';
-import { verifyTurnstile } from '../../src/worker/turnstile';
+import { captchaCheck, verifyTurnstile } from '../../src/worker/turnstile';
 
 const good = {
   services: ['paint'],
@@ -190,5 +190,22 @@ describe('owner email', () => {
       new Date(0),
     );
     expect(raw).toMatch(/^Subject: =\?UTF-8\?B\?/m);
+  });
+});
+
+describe('Turnstile on/off switch', () => {
+  const never: typeof fetch = async () => {
+    throw new Error('should not call Cloudflare');
+  };
+  const passing: typeof fetch = async () => new Response(JSON.stringify({ success: true }));
+
+  it('skips the check when no site key is configured', async () => {
+    expect(await captchaCheck(undefined, undefined, never)('', null)).toEqual(ok(true));
+    expect(await captchaCheck('', 'secret', never)('', null)).toEqual(ok(true));
+  });
+
+  it('checks every request when a site key is set, and fails closed without a token', async () => {
+    expect(await captchaCheck('site', 'secret', passing)('token', null)).toEqual(ok(true));
+    expect(await captchaCheck('site', undefined, passing)('', null)).toEqual(err('captcha_failed'));
   });
 });

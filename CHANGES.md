@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Changed — Turnstile temporarily off
+- Turnstile is optional. With no `TURNSTILE_SITE_KEY`, `/api/config` returns
+  `turnstileSiteKey: null`, the form enables Send without a check, and the server skips
+  verification. With a site key set, every request must pass (a missing secret fails closed).
+  The site key is commented out in `wrangler.jsonc` for now; `.dev.vars` keeps the test keys, so
+  local runs and the e2e suite still exercise Turnstile.
+
 ### Changed — email temporarily off
 - Email to the owner is optional. With no `send_email` binding or no `MAIL_FROM`/`MAIL_TO`, a
   request is saved, the Worker logs `mail_disabled`, and the request stays "Email not sent" so it
