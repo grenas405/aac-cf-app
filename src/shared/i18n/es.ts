@@ -37,7 +37,7 @@ export const es: Widen<typeof en> = {
     cta: 'Quiero mi cotización gratis',
     chips: ['Cotización gratis', 'Se habla español', 'Equipo local de OKC'],
     imageAlt:
-      'Equipo local de remodelación en Oklahoma City terminando una banqueta de concreto con cimbra frente a una casa de ladrillo rojo, con los edificios del centro de OKC al fondo',
+      'Camioneta de trabajo azul marino y remolque cerrado con el logotipo de All Around Construction estacionados frente a una casa remodelada de ladrillo en Oklahoma City, con los edificios del centro de OKC al fondo',
   },
   services: {
     eyebrow: 'Lo que hacemos',
@@ -60,7 +60,7 @@ export const es: Widen<typeof en> = {
           'Quitamos el concreto viejo y quebrado',
           'Hecho para la tierra de barro roja de Oklahoma y para el frío',
         ],
-        alt: 'Dos trabajadores emparejando concreto recién colado con llana y regla dentro de cimbra de madera y varilla en una casa de ladrillo en Oklahoma City, con el centro de OKC al fondo',
+        alt: 'Patio y banqueta de concreto recién terminados con cimbra de madera, varilla, herramienta de concreto y camioneta y letrero de All Around Construction en Oklahoma City con el centro al fondo',
       },
       stucco: {
         name: 'Estuco',
@@ -72,7 +72,7 @@ export const es: Widen<typeof en> = {
           'Renovamos paredes gastadas con un acabado nuevo',
           'Textura y color igual al de su casa',
         ],
-        alt: 'Trabajador sobre un andamio aplicando estuco nuevo con llana y talocha junto a una ventana cubierta con plástico, con techos y edificios del centro de Oklahoma City al fondo',
+        alt: 'Pared exterior de estuco hecho a mano con andamio de aluminio, talocha y llana, junto a camioneta y letrero de All Around Construction con el centro de Oklahoma City al fondo',
       },
       demo: {
         name: 'Demolición',
@@ -84,7 +84,7 @@ export const es: Widen<typeof en> = {
           'Cuidado con tubería y cables',
           'Dejamos todo barrido y listo para el siguiente oficio',
         ],
-        alt: 'Trabajador con lentes, guantes y cubrebocas quitando pared vieja con barreta en una demolición controlada en Oklahoma City, con plástico contra el polvo y bote de escombro',
+        alt: 'Demolición interior limpia con estructura de madera expuesta, barrera de plástico contra el polvo, madera acomodada, herramientas y caja rodante de All Around Construction con vista a Oklahoma City',
       },
       hauls: {
         name: 'Acarreo de escombro',
@@ -96,7 +96,7 @@ export const es: Widen<typeof en> = {
           'Camioneta y remolque hasta su puerta',
           'Cuidamos su entrada mientras cargamos',
         ],
-        alt: 'Trabajador cargando madera y escombro en un remolque de volteo azul oscuro sobre protectores de madera en una colonia de ladrillo de Oklahoma City, con el centro de la ciudad al fondo',
+        alt: 'Camioneta y remolque de volteo azul marino con logotipo de All Around Construction cargados con escombro acomodado sobre protectores de madera en una colonia de ladrillo de Oklahoma City con el centro al fondo',
       },
       paint: {
         name: 'Pintura',
@@ -108,7 +108,7 @@ export const es: Widen<typeof en> = {
           'Primero limpiamos y preparamos la pared',
           'Cubrimos pisos y muebles para protegerlos',
         ],
-        alt: 'Sala recién pintada en Oklahoma City con molduras blancas y una pared azul marino',
+        alt: 'Sala en Oklahoma City en medio de pintura con pared azul marino, cinta azul limpia, máquina rociadora, brochas, lonas protectoras y cubeta con el logotipo de All Around Construction',
       },
       sheetrock: {
         name: 'Tablaroca',
@@ -120,7 +120,7 @@ export const es: Widen<typeof en> = {
           'Arreglamos hoyos y daños por agua',
           'Textura igual a la de sus paredes',
         ],
-        alt: 'Instalación de tablaroca y acabado liso con cinta y masilla en una remodelación en Oklahoma City',
+        alt: 'Paredes y techo de tablaroca con masilla lisa en las uniones, charola y espátulas de acero inoxidable y caja de herramientas de All Around Construction en una remodelación en Oklahoma City',
       },
       tile: {
         name: 'Instalación de azulejo',
@@ -132,7 +132,7 @@ export const es: Widen<typeof en> = {
           'Pisos de porcelanato y cerámica',
           'Líneas derechas y junta pareja',
         ],
-        alt: 'Instalador de azulejo colocando una loseta de porcelanato sobre adhesivo recién peinado con separadores y niveladores en la remodelación de una regadera en Oklahoma City',
+        alt: 'Azulejo de porcelanato en pared de regadera con niveladores, separadores, adhesivo recién peinado, cortadora de azulejo, llana dentada y cubeta y maletín de All Around Construction',
       },
     },
   },
@@ -149,7 +149,7 @@ export const es: Widen<typeof en> = {
     eyebrow: 'Por qué nos llaman',
     title: 'Trabajo honesto de gente de aquí',
     imageAlt:
-      'Cuatro trabajadores de All Around Construction armando cimbra de madera y revisando niveles en una obra residencial, con el centro de Oklahoma City y la torre Devon al fondo',
+      'Flotilla azul marino de All Around Construction con camioneta de trabajo, remolque de volteo, remolque cerrado y equipo profesional de remodelación con el centro de Oklahoma City y la torre Devon al fondo',
     points: [
       { title: 'Hablamos claro', body: 'Le explicamos el trabajo y el precio antes de empezar, en español o en inglés.' },
       { title: 'Obra limpia', body: 'Cuidamos su casa y limpiamos todos los días.' },
@@ -174,7 +174,7 @@ export const es: Widen<typeof en> = {
     title: 'Con orgullo servimos al área de Oklahoma City',
     subtitle: '¿No ve su ciudad? Pregúntenos. Tal vez sí podemos ayudarle.',
     imageAlt:
-      'Vista de Oklahoma City al anochecer con la torre Devon Energy Center y las colonias de alrededor',
+      'Camioneta de trabajo azul marino y remolque cerrado de All Around Construction con vista panorámica al centro iluminado de Oklahoma City y la torre Devon al anochecer',
   },
   reviews: {
     eyebrow: 'Lo que dicen nuestros vecinos',

@@ -38,8 +38,8 @@ export const Hero = () => {
           alt={t.hero.imageAlt}
           sizes="100vw"
           priority
-          width={1344}
-          height={756}
+          width={1440}
+          height={810}
           sx={{ objectPosition: { xs: '65% center', sm: 'center' } }}
         />
       </Box>

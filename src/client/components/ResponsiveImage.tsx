@@ -14,7 +14,7 @@ type Props = {
 };
 
 const srcSet = (name: string, ext: 'avif' | 'webp'): string =>
-  `/images/${name}-480.${ext} 480w, /images/${name}-960.${ext} 960w`;
+  `/images/${name}-480.${ext} 480w, /images/${name}-960.${ext} 960w, /images/${name}-1440.${ext} 1440w`;
 
 /** AVIF → WebP → JPEG fallback. Lazy by default; `priority` for the hero (LCP). */
 export const ResponsiveImage = ({ name, alt, sizes, priority = false, sx, width = 960, height = 720 }: Props) => (

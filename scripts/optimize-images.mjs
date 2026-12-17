@@ -29,10 +29,10 @@ for (const file of await readdir(src)) {
     const meta = await sharp(join(src, file)).metadata();
     for (const w of WIDTHS.filter((x) => x <= (meta.width ?? x))) {
       const base = sharp(join(src, file)).resize({ width: w });
-      await base.clone().avif({ quality: 50 }).toFile(join(out, `${name}-${w}.avif`));
-      await base.clone().webp({ quality: 74 }).toFile(join(out, `${name}-${w}.webp`));
+      await base.clone().avif({ quality: 62 }).toFile(join(out, `${name}-${w}.avif`));
+      await base.clone().webp({ quality: 84 }).toFile(join(out, `${name}-${w}.webp`));
     }
-    await sharp(join(src, file)).resize({ width: 960 }).jpeg({ quality: 78 }).toFile(join(out, `${name}-960.jpg`));
+    await sharp(join(src, file)).resize({ width: 960 }).jpeg({ quality: 86 }).toFile(join(out, `${name}-960.jpg`));
   }
 }
 console.log('images optimized →', out);

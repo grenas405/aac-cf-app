@@ -13,7 +13,7 @@ export const ServiceArea = () => {
   return (
     <Box component="section" id="area" aria-labelledby="area-title" sx={{ position: 'relative', color: '#fff', bgcolor: brand.navyDeep, overflow: 'hidden' }}>
       <Box sx={{ position: 'absolute', inset: 0, '& picture, & img': { width: '100%', height: '100%' } }}>
-        <ResponsiveImage name="okc-metro-banner" alt={t.area.imageAlt} sizes="100vw" width={1344} height={756} sx={{ objectPosition: 'center 30%' }} />
+        <ResponsiveImage name="okc-metro-banner" alt={t.area.imageAlt} sizes="100vw" width={1440} height={810} sx={{ objectPosition: 'center 30%' }} />
       </Box>
       <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(12,27,40,0.92) 0%, rgba(12,27,40,0.7) 50%, rgba(12,27,40,0.94) 100%)' }} />
       <Container maxWidth="lg" sx={{ position: 'relative', py: { xs: 9, md: 14 } }}>
