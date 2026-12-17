@@ -33,7 +33,7 @@ export const en = {
     cta: 'Get my free estimate',
     chips: ['Free estimates', 'Se habla español', 'Local OKC crew'],
     imageAlt:
-      'Newly remodeled Oklahoma City brick and stucco home at dusk with warm interior lighting and freshly poured concrete driveway',
+      'Local Oklahoma City remodeling crew finishing a concrete walkway and wood forms outside a red-brick bungalow with the downtown OKC skyline and Devon Energy Center on the horizon',
   },
   services: {
     eyebrow: 'What we do',
@@ -56,7 +56,7 @@ export const en = {
           'Removal of old cracked concrete',
           'Built for Oklahoma red clay and freeze-and-thaw',
         ],
-        alt: 'Freshly poured residential concrete walkway, patio, and steps at an Oklahoma City brick home',
+        alt: 'Two concrete finishers hand-troweling and bull-floating freshly poured wet concrete inside wooden forms with rebar at an Oklahoma City brick home with the downtown skyline behind',
       },
       stucco: {
         name: 'Stucco',
@@ -68,7 +68,7 @@ export const en = {
           'Resurfacing worn walls with a fresh finish',
           'Texture and color matched to your home',
         ],
-        alt: 'Custom hand-troweled exterior stucco facade with crisp architectural trim on an Oklahoma City home',
+        alt: 'Stucco craftsman on scaffolding hand-troweling fresh textured exterior stucco over a base coat beside a masked window, with Oklahoma City roofs and the downtown skyline in the background',
       },
       demo: {
         name: 'Demolition',
@@ -80,7 +80,7 @@ export const en = {
           'Careful work around plumbing and wiring',
           'Swept and ready for the next trade',
         ],
-        alt: 'Clean controlled interior residential demolition with dust containment and swept subfloor in an Oklahoma City remodel',
+        alt: 'Tradesperson in safety glasses, gloves, and dust mask using a pry bar during controlled interior demolition with a taped plastic dust barrier and rolling debris bin in an Oklahoma City home',
       },
       hauls: {
         name: 'Debris hauling',
@@ -92,7 +92,7 @@ export const en = {
           'Truck and dump trailer at your door',
           'Driveway protected while we load',
         ],
-        alt: 'Heavy-duty dark navy dump trailer and truck parked on protective driveway pads hauling sorted construction debris in an Oklahoma City neighborhood',
+        alt: 'Crew member loading sorted remodel lumber and debris into a dark navy dump trailer resting on protective plywood driveway pads in an Oklahoma City brick neighborhood with the skyline behind',
       },
       paint: {
         name: 'Painting',
@@ -128,7 +128,7 @@ export const en = {
           'Porcelain and ceramic floors',
           'Straight lines and tight, even grout',
         ],
-        alt: 'Custom porcelain and herringbone mosaic tile installation in a remodeled Oklahoma City master bathroom shower',
+        alt: 'Tile installer kneeling and setting a large porcelain tile into freshly combed thin-set mortar with plastic tile spacers and leveling clips inside an Oklahoma City shower remodel',
       },
     },
   },
@@ -145,7 +145,7 @@ export const en = {
     eyebrow: 'Why people call us',
     title: 'Honest work from your neighbors',
     imageAlt:
-      'All Around Construction project leads reviewing remodeling plans with homeowners inside a newly renovated Oklahoma City kitchen',
+      'Four local All Around Construction crew members building wood framing and checking levels together on a residential job site with the Oklahoma City skyline and Devon Energy Center in the background',
     points: [
       { title: 'Clear talk', body: 'We explain the work and the price before we start, in English or Spanish.' },
       { title: 'Clean job site', body: 'We protect your home and clean up every day.' },

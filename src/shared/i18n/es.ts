@@ -37,7 +37,7 @@ export const es: Widen<typeof en> = {
     cta: 'Quiero mi cotización gratis',
     chips: ['Cotización gratis', 'Se habla español', 'Equipo local de OKC'],
     imageAlt:
-      'Casa de ladrillo y estuco recién remodelada en Oklahoma City al atardecer, con luces cálidas y una entrada de concreto nueva',
+      'Equipo local de remodelación en Oklahoma City terminando una banqueta de concreto con cimbra frente a una casa de ladrillo rojo, con los edificios del centro de OKC al fondo',
   },
   services: {
     eyebrow: 'Lo que hacemos',
@@ -60,7 +60,7 @@ export const es: Widen<typeof en> = {
           'Quitamos el concreto viejo y quebrado',
           'Hecho para la tierra de barro roja de Oklahoma y para el frío',
         ],
-        alt: 'Banqueta, patio y escalones de concreto recién colados en una casa de ladrillo en Oklahoma City',
+        alt: 'Dos trabajadores emparejando concreto recién colado con llana y regla dentro de cimbra de madera y varilla en una casa de ladrillo en Oklahoma City, con el centro de OKC al fondo',
       },
       stucco: {
         name: 'Estuco',
@@ -72,7 +72,7 @@ export const es: Widen<typeof en> = {
           'Renovamos paredes gastadas con un acabado nuevo',
           'Textura y color igual al de su casa',
         ],
-        alt: 'Fachada de estuco hecha a mano con acabados limpios en una casa de Oklahoma City',
+        alt: 'Trabajador sobre un andamio aplicando estuco nuevo con llana y talocha junto a una ventana cubierta con plástico, con techos y edificios del centro de Oklahoma City al fondo',
       },
       demo: {
         name: 'Demolición',
@@ -84,7 +84,7 @@ export const es: Widen<typeof en> = {
           'Cuidado con tubería y cables',
           'Dejamos todo barrido y listo para el siguiente oficio',
         ],
-        alt: 'Demolición limpia y controlada dentro de una casa en Oklahoma City, con protección contra el polvo y el piso barrido',
+        alt: 'Trabajador con lentes, guantes y cubrebocas quitando pared vieja con barreta en una demolición controlada en Oklahoma City, con plástico contra el polvo y bote de escombro',
       },
       hauls: {
         name: 'Acarreo de escombro',
@@ -96,7 +96,7 @@ export const es: Widen<typeof en> = {
           'Camioneta y remolque hasta su puerta',
           'Cuidamos su entrada mientras cargamos',
         ],
-        alt: 'Camioneta y remolque de volteo color azul oscuro sobre protectores en la entrada, cargando escombro de obra en una colonia de Oklahoma City',
+        alt: 'Trabajador cargando madera y escombro en un remolque de volteo azul oscuro sobre protectores de madera en una colonia de ladrillo de Oklahoma City, con el centro de la ciudad al fondo',
       },
       paint: {
         name: 'Pintura',
@@ -132,7 +132,7 @@ export const es: Widen<typeof en> = {
           'Pisos de porcelanato y cerámica',
           'Líneas derechas y junta pareja',
         ],
-        alt: 'Azulejo de porcelana y mosaico en la regadera de un baño remodelado en Oklahoma City',
+        alt: 'Instalador de azulejo colocando una loseta de porcelanato sobre adhesivo recién peinado con separadores y niveladores en la remodelación de una regadera en Oklahoma City',
       },
     },
   },
@@ -149,7 +149,7 @@ export const es: Widen<typeof en> = {
     eyebrow: 'Por qué nos llaman',
     title: 'Trabajo honesto de gente de aquí',
     imageAlt:
-      'Encargados de All Around Construction revisando planos de remodelación con una familia en una cocina recién remodelada en Oklahoma City',
+      'Cuatro trabajadores de All Around Construction armando cimbra de madera y revisando niveles en una obra residencial, con el centro de Oklahoma City y la torre Devon al fondo',
     points: [
       { title: 'Hablamos claro', body: 'Le explicamos el trabajo y el precio antes de empezar, en español o en inglés.' },
       { title: 'Obra limpia', body: 'Cuidamos su casa y limpiamos todos los días.' },
