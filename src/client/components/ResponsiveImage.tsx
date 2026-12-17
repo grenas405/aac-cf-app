@@ -1,9 +1,10 @@
 import Box from '@mui/material/Box';
 import type { SxProps, Theme } from '@mui/material/styles';
+import { photoSrcSet, photoUrl, type PhotoName } from '../../shared/images';
 
 type Props = {
   /** Base name produced by scripts/optimize-images.mjs, e.g. "service-tile". */
-  readonly name: string;
+  readonly name: PhotoName;
   readonly alt: string;
   /** Media-condition sizes hint for the browser, e.g. "(min-width: 900px) 33vw, 100vw". */
   readonly sizes: string;
@@ -13,17 +14,14 @@ type Props = {
   readonly height?: number;
 };
 
-const srcSet = (name: string, ext: 'avif' | 'webp'): string =>
-  `/images/${name}-480.${ext} 480w, /images/${name}-960.${ext} 960w, /images/${name}-1440.${ext} 1440w`;
-
-/** AVIF → WebP → JPEG fallback. Lazy by default; `priority` for the hero (LCP). */
+/** AVIF → WebP → JPEG fallback with content-hashed URLs. Lazy by default; `priority` for LCP. */
 export const ResponsiveImage = ({ name, alt, sizes, priority = false, sx, width = 960, height = 720 }: Props) => (
   <picture>
-    <source type="image/avif" srcSet={srcSet(name, 'avif')} sizes={sizes} />
-    <source type="image/webp" srcSet={srcSet(name, 'webp')} sizes={sizes} />
+    <source type="image/avif" srcSet={photoSrcSet(name, 'avif')} sizes={sizes} />
+    <source type="image/webp" srcSet={photoSrcSet(name, 'webp')} sizes={sizes} />
     <Box
       component="img"
-      src={`/images/${name}-960.jpg`}
+      src={photoUrl(name, 960, 'jpg')}
       alt={alt}
       width={width}
       height={height}

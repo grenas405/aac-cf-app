@@ -1,5 +1,9 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { business, type Business } from '../../src/shared/business';
+import { PHOTO_HASHES } from '../../src/shared/imageManifest';
+import { OG_IMAGE_PATH, photoUrl, type PhotoName } from '../../src/shared/images';
 import { LANGUAGES, pagePath, parsePagePath, PUBLIC_PAGES } from '../../src/shared/pages';
 import { adminHeadTags, pageHead, renderHeadTags, robotsTxt, sitemapXml, type HeadPage } from '../../src/shared/seo';
 
@@ -58,7 +62,7 @@ describe('pageHead', () => {
       { hreflang: 'es', href: `${SITE}/es/servicios/azulejo` },
       { hreflang: 'x-default', href: `${SITE}/services/tile` },
     ]);
-    expect(head.ogImage).toBe(`${SITE}/images/og-social-card.jpg`);
+    expect(head.ogImage).toBe(`${SITE}${OG_IMAGE_PATH}`);
     expect(pageHead({ kind: 'home' }, 'en', { ...withSite, siteUrl: `${SITE}/` }).canonical).toBe(`${SITE}/`);
   });
 
@@ -107,5 +111,20 @@ describe('sitemap and robots.txt', () => {
     expect(robotsTxt(null)).not.toContain('Sitemap');
     expect(robotsTxt(null)).toContain('Disallow: /api/');
     expect(robotsTxt(SITE)).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+});
+
+describe('content-hashed image manifest', () => {
+  it('every manifest photo variant and OG card exists in public/images/v', () => {
+    expect(OG_IMAGE_PATH).toMatch(/^\/images\/v\/og-social-card\.[0-9a-f]{8}\.jpg$/);
+    expect(existsSync(join(process.cwd(), 'public', OG_IMAGE_PATH))).toBe(true);
+    for (const name of Object.keys(PHOTO_HASHES) as PhotoName[]) {
+      expect(PHOTO_HASHES[name]).toMatch(/^[0-9a-f]{8}$/);
+      for (const width of [480, 960, 1440] as const) {
+        expect(existsSync(join(process.cwd(), 'public', photoUrl(name, width, 'avif')))).toBe(true);
+        expect(existsSync(join(process.cwd(), 'public', photoUrl(name, width, 'webp')))).toBe(true);
+      }
+      expect(existsSync(join(process.cwd(), 'public', photoUrl(name, 960, 'jpg')))).toBe(true);
+    }
   });
 });

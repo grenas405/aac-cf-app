@@ -11,8 +11,8 @@ export const SERVICE_IDS = [
 
 export type ServiceId = (typeof SERVICE_IDS)[number];
 
-/** Base name of the optimized image set in public/images (see scripts/optimize-images.mjs). */
-export const serviceImage = (id: ServiceId): string => `service-${id}`;
+/** Base name of the optimized image set in public/images/v (see scripts/optimize-images.mjs). */
+export const serviceImage = (id: ServiceId): `service-${ServiceId}` => `service-${id}`;
 
 export const isServiceId = (value: unknown): value is ServiceId =>
   typeof value === 'string' && (SERVICE_IDS as readonly string[]).includes(value);

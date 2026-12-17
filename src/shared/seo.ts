@@ -2,6 +2,7 @@ import type { Language } from './appointment';
 import type { Business } from './business';
 import { CITY_NAMES } from './cities';
 import { getDictionary, interpolate } from './i18n';
+import { OG_IMAGE_PATH } from './images';
 import { LANGUAGES, pagePath, PUBLIC_PAGES, type PublicPage } from './pages';
 import { toE164 } from './phone';
 
@@ -19,7 +20,7 @@ const businessNode = (b: Business): Record<string, unknown> => ({
   name: b.name,
   slogan: b.tagline.en,
   ...(b.siteUrl
-    ? { image: absolute(b.siteUrl, '/images/og-social-card.jpg'), logo: absolute(b.siteUrl, '/images/logo-512.png') }
+    ? { image: absolute(b.siteUrl, OG_IMAGE_PATH), logo: absolute(b.siteUrl, '/images/logo-512.png') }
     : {}),
   ...(b.phone ? { telephone: toE164(b.phone) } : {}),
   ...(b.email ? { email: b.email } : {}),
@@ -143,7 +144,7 @@ export const pageHead = (page: HeadPage, language: Language, b: Business): PageH
     ...text,
     canonical,
     alternates,
-    ogImage: b.siteUrl ? absolute(b.siteUrl, '/images/og-social-card.jpg') : null,
+    ogImage: b.siteUrl ? absolute(b.siteUrl, OG_IMAGE_PATH) : null,
     ogLocale: OG_LOCALE[language],
     ogLocaleAlternate: OG_LOCALE[other(language)],
     noindex: !isPublic,

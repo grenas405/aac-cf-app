@@ -1,38 +1,115 @@
-// Usage: node scripts/optimize-images.mjs <srcDir> <outDir>
-// Produces AVIF + WebP at several widths for photos, and copies logos/icons untouched.
-import { mkdir, readdir, copyFile } from 'node:fs/promises';
-import { join, parse } from 'node:path';
+// Usage: node scripts/optimize-images.mjs <srcDir> <outDir> [manifestPath]
+// Produces content-hashed AVIF + WebP + JPEG sets in <outDir>/v/ (1-year immutable cache),
+// writes a typed hash manifest (default: src/shared/imageManifest.ts), and copies logos/icons.
+import { createHash } from 'node:crypto';
+import { access, copyFile, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, parse } from 'node:path';
 import sharp from 'sharp';
 
 const WIDTHS = [480, 960, 1440];
+const QUALITY = { avif: 62, webp: 84, jpeg: 86 };
+const ENCODE_TAG = `w${WIDTHS.join('-')}-q${QUALITY.avif}-${QUALITY.webp}-${QUALITY.jpeg}`;
 const LOGO_SMALL = 160;
 const PHOTO = /^(hero|okc|about|service)-.*\.jpg$/;
-const COPY = /^(logo-512|favicon-.*|apple-touch-icon|og-social-card)\.(png|jpg)$/;
+const HASHED_COPY = /^og-social-card\.jpg$/;
+const STABLE_COPY = /^(logo-512|favicon-.*|apple-touch-icon)\.png$/;
+const LEGACY_UNHASHED = /^(hero|okc|about|service)-.*\.(avif|webp|jpg)$|^og-social-card\.jpg$/;
 
-const [src, out] = process.argv.slice(2);
+const [src, out, manifestPath = 'src/shared/imageManifest.ts'] = process.argv.slice(2);
 if (!src || !out) {
-  console.error('usage: optimize-images.mjs <srcDir> <outDir>');
+  console.error('usage: optimize-images.mjs <srcDir> <outDir> [manifestPath]');
   process.exit(2);
 }
 
-await mkdir(out, { recursive: true });
-for (const file of await readdir(src)) {
-  const { name } = parse(file);
-  if (COPY.test(file)) {
-    await copyFile(join(src, file), join(out, file));
+const exists = async (filePath) => {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const shortHash = async (filePath, salt = '') => {
+  const buf = await readFile(filePath);
+  return createHash('sha256').update(buf).update(salt).digest('hex').slice(0, 8);
+};
+
+const versionedDir = join(out, 'v');
+await mkdir(versionedDir, { recursive: true });
+
+const expectedVersioned = new Set();
+const photoHashes = {};
+let ogHash = '';
+
+for (const file of (await readdir(src)).sort()) {
+  const { name, ext } = parse(file);
+  const srcPath = join(src, file);
+
+  if (STABLE_COPY.test(file)) {
+    await copyFile(srcPath, join(out, file));
     // The header shows the badge at 52 px: a 160 px palette PNG is sharp at 3x and 1/20 the size
     // (smaller than WebP for this flat artwork).
     if (name === 'logo-512') {
-      await sharp(join(src, file)).resize({ width: LOGO_SMALL }).png({ compressionLevel: 9, palette: true }).toFile(join(out, `logo-${LOGO_SMALL}.png`));
+      await sharp(srcPath).resize({ width: LOGO_SMALL }).png({ compressionLevel: 9, palette: true }).toFile(join(out, `logo-${LOGO_SMALL}.png`));
+    }
+  } else if (HASHED_COPY.test(file)) {
+    ogHash = await shortHash(srcPath);
+    const outName = `${name}.${ogHash}${ext}`;
+    expectedVersioned.add(outName);
+    const dest = join(versionedDir, outName);
+    if (!(await exists(dest))) {
+      await copyFile(srcPath, dest);
     }
   } else if (PHOTO.test(file)) {
-    const meta = await sharp(join(src, file)).metadata();
+    const hash = await shortHash(srcPath, ENCODE_TAG);
+    photoHashes[name] = hash;
+    const meta = await sharp(srcPath).metadata();
     for (const w of WIDTHS.filter((x) => x <= (meta.width ?? x))) {
-      const base = sharp(join(src, file)).resize({ width: w });
-      await base.clone().avif({ quality: 62 }).toFile(join(out, `${name}-${w}.avif`));
-      await base.clone().webp({ quality: 84 }).toFile(join(out, `${name}-${w}.webp`));
+      const avifName = `${name}.${hash}-${w}.avif`;
+      const webpName = `${name}.${hash}-${w}.webp`;
+      expectedVersioned.add(avifName);
+      expectedVersioned.add(webpName);
+      const avifDest = join(versionedDir, avifName);
+      const webpDest = join(versionedDir, webpName);
+      if (!(await exists(avifDest)) || !(await exists(webpDest))) {
+        const base = sharp(srcPath).resize({ width: w });
+        if (!(await exists(avifDest))) await base.clone().avif({ quality: QUALITY.avif }).toFile(avifDest);
+        if (!(await exists(webpDest))) await base.clone().webp({ quality: QUALITY.webp }).toFile(webpDest);
+      }
     }
-    await sharp(join(src, file)).resize({ width: 960 }).jpeg({ quality: 86 }).toFile(join(out, `${name}-960.jpg`));
+    const jpgName = `${name}.${hash}-960.jpg`;
+    expectedVersioned.add(jpgName);
+    const jpgDest = join(versionedDir, jpgName);
+    if (!(await exists(jpgDest))) {
+      await sharp(srcPath).resize({ width: 960 }).jpeg({ quality: QUALITY.jpeg }).toFile(jpgDest);
+    }
   }
 }
-console.log('images optimized →', out);
+
+// Prune stale hashed files in <outDir>/v/ and any legacy unhashed photo/OG files in <outDir>/.
+for (const file of await readdir(versionedDir)) {
+  if (!expectedVersioned.has(file)) await unlink(join(versionedDir, file));
+}
+for (const file of await readdir(out)) {
+  if (LEGACY_UNHASHED.test(file)) await unlink(join(out, file));
+}
+
+if (!ogHash) throw new Error('missing og-social-card.jpg in source directory');
+
+const entries = Object.entries(photoHashes)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([k, v]) => `  '${k}': '${v}',`)
+  .join('\n');
+
+const manifestSource = `// Auto-generated by scripts/optimize-images.mjs — do not edit by hand.
+export const PHOTO_HASHES = {
+${entries}
+} as const;
+
+export const OG_IMAGE_HASH = '${ogHash}';
+`;
+
+await mkdir(dirname(manifestPath), { recursive: true });
+await writeFile(manifestPath, manifestSource, 'utf8');
+console.log(`images optimized → ${versionedDir} (${expectedVersioned.size} hashed files) + ${manifestPath}`);

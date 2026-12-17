@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import type { FieldErrors } from '../../../shared/appointment';
+import { photoUrl } from '../../../shared/images';
 import { SERVICE_IDS, serviceImage, type ServiceId } from '../../../shared/services';
 import { ChoiceButton } from '../../components/ChoiceButton';
 import { useLanguage } from '../../prefs/language';
@@ -34,7 +35,7 @@ export const ServiceStep = ({ selected, errors, onToggle }: Props) => {
                 media={
                   <Box
                     component="img"
-                    src={`/images/${serviceImage(id)}-480.webp`}
+                    src={photoUrl(serviceImage(id), 480, 'webp')}
                     alt=""
                     width={480}
                     height={360}
