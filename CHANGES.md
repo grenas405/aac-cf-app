@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — consent line on the estimate form
+- The review step says, above Send, that sending means agreeing to the Terms and the Privacy
+  Policy, and that the business will contact the customer only about this request, the way they
+  chose. Both documents are linked.
+- The links open in a new tab, and say so: the form always reopens at step 1, so leaving the tab
+  would lose the customer's place (their answers are kept either way).
+
 ### Added — Spanish legal pages, drafts
 - Spanish text for the privacy policy, terms and accessibility statement at `/es/privacidad`,
   `/es/terminos` and `/es/accesibilidad`, in the site's plain "usted" style. Marked as drafts and

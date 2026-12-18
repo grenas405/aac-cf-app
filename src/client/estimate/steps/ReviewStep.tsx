@@ -4,12 +4,17 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Edit from '@mui/icons-material/EditRounded';
+import OpenInNew from '@mui/icons-material/OpenInNewRounded';
+import Link from '@mui/material/Link';
 import Refresh from '@mui/icons-material/RefreshRounded';
 import type { RefObject } from 'react';
 import { LIMITS, type FieldErrors } from '../../../shared/appointment';
 import { CITY_NAMES } from '../../../shared/cities';
 import { formatDay } from '../../../shared/dates';
+import { interpolate } from '../../../shared/i18n';
+import type { LegalDocId } from '../../../shared/legal/docs';
 import { localeFor, useLanguage } from '../../prefs/language';
+import { legalHref } from '../../routing/routes';
 import { LabeledField } from '../../components/LabeledField';
 import { errorText } from '../messages';
 import { StepHeading } from '../StepHeading';
@@ -38,6 +43,41 @@ const SummaryRow = ({ label, value, onEdit, editLabel }: { readonly label: strin
     </Button>
   </Box>
 );
+
+const CONSENT_DOCS: readonly LegalDocId[] = ['terms', 'privacy'];
+
+/**
+ * What sending means, with links to the terms and privacy policy. They open in a new tab: the form
+ * always reopens at step 1, so leaving this tab would lose the customer's place (not their answers).
+ */
+const Consent = () => {
+  const { t, language } = useLanguage();
+  const copy = t.wizard.steps.review;
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Typography id="consent-text" sx={{ fontSize: '1.1rem', color: 'text.secondary', maxWidth: '60ch' }}>
+        {interpolate(copy.consent, { send: t.wizard.send })}
+      </Typography>
+      <Box component="ul" aria-labelledby="consent-text" sx={{ listStyle: 'none', p: 0, m: 0, mt: 0.5, '& li + li': { mt: 1.5 } }}>
+        {CONSENT_DOCS.map((doc) => (
+          <li key={doc}>
+            <Link
+              href={legalHref(language, doc)}
+              target="_blank"
+              rel="noopener"
+              color="secondary"
+              sx={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1, minHeight: 48, fontSize: '1.1rem', fontWeight: 700 }}
+            >
+              {t.legal.docs[doc].name}
+              <Box component="span" sx={{ fontWeight: 400 }}>{copy.newTab}</Box>
+              <OpenInNew aria-hidden="true" sx={{ fontSize: 20 }} />
+            </Link>
+          </li>
+        ))}
+      </Box>
+    </Box>
+  );
+};
 
 export const ReviewStep = ({ draft, errors, onEdit, onNotes, captchaRef, captchaStatus, onCaptchaRetry, honeypotRef }: Props) => {
   const { t, language } = useLanguage();
@@ -115,6 +155,8 @@ export const ReviewStep = ({ draft, errors, onEdit, onNotes, captchaRef, captcha
         ) : null}
         <Box ref={captchaRef} sx={{ minHeight: 65 }} />
       </Box>
+
+      <Consent />
     </section>
   );
 };

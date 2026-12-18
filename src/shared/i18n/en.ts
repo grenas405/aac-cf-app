@@ -264,6 +264,8 @@ export const en = {
         notes: 'Anything else we should know? (optional)',
         notesHint: 'For example: size of the job, or the best time to call.',
         security: 'Checking that you are a person…',
+        consent: 'By tapping "{send}", you agree to our Terms and Conditions and our Privacy Policy. We will contact you only about this request, the way you chose.',
+        newTab: '(opens in a new tab)',
       },
     },
     success: {

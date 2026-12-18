@@ -268,6 +268,8 @@ export const es: Widen<typeof en> = {
         notes: '¿Algo más que debamos saber? (si quiere)',
         notesHint: 'Por ejemplo: qué tan grande es el trabajo, o a qué hora le podemos llamar.',
         security: 'Comprobando que usted es una persona…',
+        consent: 'Al tocar "{send}", usted acepta nuestros Términos y condiciones y nuestra Política de privacidad. Solo nos comunicaremos con usted sobre esta solicitud, de la forma que escogió.',
+        newTab: '(se abre en otra pestaña)',
       },
     },
     success: {

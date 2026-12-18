@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+import { seriousA11yViolations, smallTapTargets } from './helpers';
 
 /** Spanish, phone-sized, start to finish — the path a first-time customer takes. */
 test('a customer can request an estimate in Spanish', async ({ page }, testInfo) => {
@@ -44,6 +45,25 @@ test('a customer can request an estimate in Spanish', async ({ page }, testInfo)
   await expect(page.getByText('Azulejo y piso')).toBeVisible();
   const send = page.getByRole('button', { name: 'Enviar mi solicitud' });
   await expect(send).toBeEnabled({ timeout: 20_000 });
+
+  // What sending means, with the terms and privacy policy one tap away in a new tab.
+  await expect(page.getByText('Al tocar "Enviar mi solicitud", usted acepta nuestros Términos y condiciones')).toBeVisible();
+  const terms = page.getByRole('link', { name: /Términos y condiciones \(se abre en otra pestaña\)/ });
+  await expect(terms).toHaveAttribute('href', '/es/terminos');
+  await expect(terms).toHaveAttribute('target', '_blank');
+  const [policy] = await Promise.all([
+    page.context().waitForEvent('page'),
+    page.getByRole('link', { name: /Política de privacidad \(se abre en otra pestaña\)/ }).click(),
+  ]);
+  await expect(policy).toHaveURL(/\/es\/privacidad$/);
+  await expect(policy.getByRole('heading', { level: 1 })).toHaveText('Política de privacidad');
+  await policy.close();
+  // The form is still on the review step with everything filled in.
+  await expect(page.getByRole('heading', { name: 'Revise su solicitud' })).toBeVisible();
+  await expect(send).toBeEnabled();
+  expect(await smallTapTargets(page), 'tap targets smaller than 44px').toEqual([]);
+  expect(await seriousA11yViolations(page), 'axe serious/critical violations').toEqual([]);
+
   await page.screenshot({ path: `test-results/visual/${testInfo.project.name}-estimate-review-es.png`, fullPage: true });
   await send.click();
 
