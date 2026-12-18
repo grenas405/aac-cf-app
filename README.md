@@ -33,6 +33,15 @@ Empty values are simply **not shown** (no fake phone numbers, reviews, licenses 
 Also review the marketing copy in `src/shared/i18n/en.ts` and `es.ts` for accuracy, and have a
 **native Spanish speaker** read `es.ts` before launch.
 
+**Legal pages** (`/privacy`, `/terms`, `/accessibility`, and `/es/privacidad`, `/es/terminos`,
+`/es/accesibilidad`) are **drafts**. Each shows a draft notice and is kept out of search engines
+until its status in `src/shared/legal/docs.ts` is `reviewed`. Before that: an Oklahoma attorney
+reviews the privacy policy and terms, the Spanish text is written and read by a native speaker, and
+the manual accessibility check is done (see `docs/plans/legal-pages.md`). The text is in
+`src/shared/legal/content/`. **When a change adds a form field, a third-party script, analytics, an
+email or SMS service, or changes how long data is kept, update the privacy policy and
+`LEGAL_VERSION` in the same change.**
+
 ## Run it locally
 
 ```sh
@@ -149,6 +158,7 @@ npx wrangler d1 execute aac-appointments --remote \
 | Home | `/` | `/es` |
 | Estimate form | `/estimate` | `/es/cotizacion` |
 | Each service | `/services/concrete`, `/services/stucco`, `/services/demolition`, `/services/hauling`, `/services/painting`, `/services/sheetrock`, `/services/tile` | `/es/servicios/concreto`, `/es/servicios/estuco`, `/es/servicios/demolicion`, `/es/servicios/acarreo`, `/es/servicios/pintura`, `/es/servicios/tablaroca`, `/es/servicios/azulejo` |
+| Privacy policy, terms, accessibility (drafts, `noindex` until reviewed) | `/privacy`, `/terms`, `/accessibility` | `/es/privacidad`, `/es/terminos`, `/es/accesibilidad` |
 
 - **The URL decides the language.** The EN/ES toggle moves to the same page in the other language
   and saves the choice; a returning visitor who chose Spanish is taken to the Spanish URL. Old

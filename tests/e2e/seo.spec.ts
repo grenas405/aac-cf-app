@@ -88,6 +88,65 @@ test.describe('raw HTML', () => {
   });
 });
 
+test.describe('legal pages', () => {
+  const LEGAL = [
+    { path: '/privacy', es: '/es/privacidad', h1: 'Privacy Policy', h1Es: 'Política de privacidad', text: 'does not use cookies for visitors' },
+    { path: '/terms', es: '/es/terminos', h1: 'Terms and Conditions', h1Es: 'Términos y condiciones', text: 'An estimate is our price' },
+    { path: '/accessibility', es: '/es/accesibilidad', h1: 'Accessibility Statement', h1Es: 'Declaración de accesibilidad', text: 'WCAG' },
+  ] as const;
+
+  for (const target of LEGAL) {
+    test(`${target.path} has its full text without JavaScript`, async ({ request }, testInfo) => {
+      desktopOnly(testInfo);
+      const response = await request.get(target.path, { maxRedirects: 0 });
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('<html lang="en"');
+      expect(decode(html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1] ?? '')).toBe(target.h1);
+      expect(html).toContain(target.text);
+      expect(html).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">/i);
+      // Drafts stay out of search engines, and the page says it is a draft.
+      expect(html).toContain('<meta name="robots" content="noindex" />');
+      expect(html).toContain('This page is a draft');
+      // The text's chunk is fetched early instead of after the main script.
+      expect(html).toMatch(/<link rel="modulepreload" crossorigin href="\/assets\/LegalPage-[\w-]+\.js"/);
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+
+      const es = await (await request.get(target.es)).text();
+      expect(es).toContain('<html lang="es"');
+      expect(decode(es.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1] ?? '')).toBe(target.h1Es);
+      expect(es).toContain('todavía no está en español');
+      expect(es).toContain(`href="${target.path}"`);
+    });
+  }
+
+  test('every page links to the legal pages in its own language', async ({ request }, testInfo) => {
+    desktopOnly(testInfo);
+    const en = await (await request.get('/services/tile')).text();
+    for (const path of ['/privacy', '/terms', '/accessibility']) expect(en).toContain(`href="${path}"`);
+    const es = await (await request.get('/es')).text();
+    for (const path of ['/es/privacidad', '/es/terminos', '/es/accesibilidad']) expect(es).toContain(`href="${path}"`);
+  });
+
+  test('the footer link opens the page in the app, and the language toggle keeps the document', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one device is enough');
+    await page.goto('/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Accessibility Statement' }).click();
+    await expect(page).toHaveURL(/\/accessibility$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accessibility Statement');
+    await page.getByRole('link', { name: 'The standard we use' }).click();
+    await expect(page).toHaveURL(/\/accessibility#the-standard-we-use$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'The standard we use' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Español' }).click();
+    // The toggle keeps the #section, so Spanish sections reuse the English ids.
+    await expect(page).toHaveURL(/\/es\/accesibilidad(#the-standard-we-use)?$/);
+    await expect(page).toHaveTitle('Declaración de accesibilidad | All Around Construction');
+    await page.getByRole('link', { name: 'Leerla en inglés' }).click();
+    await expect(page).toHaveURL(/\/accessibility$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accessibility Statement');
+  });
+});
+
 test('public pages hydrate without errors', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop' && testInfo.project.name !== 'pixel-7', 'one phone + desktop');
   const errors: string[] = [];
@@ -95,7 +154,7 @@ test('public pages hydrate without errors', async ({ page }, testInfo) => {
     if (message.type() === 'error' && !message.text().includes('404 (Not Found)')) errors.push(message.text());
   });
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const path of [...PAGES.map((target) => target.path), '/no-such-page']) {
+  for (const path of [...PAGES.map((target) => target.path), '/privacy', '/es/terminos', '/no-such-page']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
   }

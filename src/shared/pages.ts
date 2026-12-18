@@ -1,4 +1,5 @@
 import type { Language } from './appointment';
+import { LEGAL_DOC_IDS, isLegalIndexable, type LegalDocId } from './legal/docs';
 import { SERVICE_IDS, type ServiceId } from './services';
 
 /**
@@ -8,7 +9,8 @@ import { SERVICE_IDS, type ServiceId } from './services';
 export type PublicPage =
   | { readonly kind: 'home' }
   | { readonly kind: 'estimate' }
-  | { readonly kind: 'service'; readonly service: ServiceId };
+  | { readonly kind: 'service'; readonly service: ServiceId }
+  | { readonly kind: 'legal'; readonly doc: LegalDocId };
 
 export const LANGUAGES: readonly Language[] = ['en', 'es'];
 
@@ -37,12 +39,23 @@ const SERVICE_SLUGS: Readonly<Record<Language, Readonly<Record<ServiceId, string
   },
 };
 
+/** Legal pages sit at the top level: /privacy, /es/privacidad. */
+const LEGAL_SLUGS: Readonly<Record<Language, Readonly<Record<LegalDocId, string>>>> = {
+  en: { privacy: 'privacy', terms: 'terms', accessibility: 'accessibility' },
+  es: { privacy: 'privacidad', terms: 'terminos', accessibility: 'accesibilidad' },
+};
+
 /** Every public page, in display order. The prerender step and the sitemap both use this list. */
 export const PUBLIC_PAGES: readonly PublicPage[] = [
   { kind: 'home' },
   { kind: 'estimate' },
   ...SERVICE_IDS.map((service) => ({ kind: 'service', service }) as const),
+  ...LEGAL_DOC_IDS.map((doc) => ({ kind: 'legal', doc }) as const),
 ];
+
+/** Pure: whether a page in a language should be indexed and listed in the sitemap. */
+export const isIndexable = (page: PublicPage, language: Language): boolean =>
+  page.kind === 'legal' ? isLegalIndexable(page.doc, language) : true;
 
 /** Pure: page + language → path, without a trailing slash (the home page is "/" or "/es"). */
 export const pagePath = (page: PublicPage, language: Language): string => {
@@ -54,6 +67,8 @@ export const pagePath = (page: PublicPage, language: Language): string => {
       return `${prefix}${ESTIMATE[language]}`;
     case 'service':
       return `${prefix}${SERVICES[language]}/${SERVICE_SLUGS[language][page.service]}`;
+    case 'legal':
+      return `${prefix}/${LEGAL_SLUGS[language][page.doc]}`;
   }
 };
 
@@ -82,6 +97,8 @@ export const parsePagePath = (
     const service = SERVICE_IDS.find((id) => SERVICE_SLUGS[language][id] === slug);
     if (service) return { page: { kind: 'service', service }, language };
   }
+  const doc = LEGAL_DOC_IDS.find((id) => `/${LEGAL_SLUGS[language][id]}` === rest);
+  if (doc) return { page: { kind: 'legal', doc }, language };
   return null;
 };
 

@@ -9,8 +9,11 @@ import Facebook from '@mui/icons-material/Facebook';
 import Phone from '@mui/icons-material/PhoneRounded';
 import Email from '@mui/icons-material/EmailRounded';
 import { business } from '../../shared/business';
+import { LEGAL_DOC_IDS } from '../../shared/legal/docs';
 import { phoneLabel, telHref } from '../contact';
 import { useLanguage } from '../prefs/language';
+import { linkHandler } from '../routing/navigation';
+import { legalHref } from '../routing/routes';
 import { brand } from '../theme/tokens';
 import { Logo } from './Logo';
 
@@ -52,6 +55,20 @@ export const Footer = () => {
           ) : null}
         </Grid>
         <Divider sx={{ my: 4, borderColor: 'rgba(255,255,255,0.12)' }} />
+        <Box component="nav" aria-label={t.footer.legal} sx={{ mb: 2 }}>
+          <Stack component="ul" direction={{ xs: 'column', sm: 'row' }} useFlexGap sx={{ flexWrap: 'wrap', columnGap: 4, listStyle: 'none', p: 0, m: 0 }}>
+            {LEGAL_DOC_IDS.map((doc) => {
+              const href = legalHref(language, doc);
+              return (
+                <li key={doc}>
+                  <Link href={href} onClick={linkHandler(href)} sx={{ ...footerLink, fontSize: '1.05rem' }}>
+                    {t.legal.docs[doc].name}
+                  </Link>
+                </li>
+              );
+            })}
+          </Stack>
+        </Box>
         {/* Prerendered at build time: the year may differ for a few days after New Year until the next deploy. */}
         <Typography variant="body2" sx={{ color: '#AFC0CF' }} suppressHydrationWarning>
           © {new Date().getFullYear()} {business.name}. {t.footer.rights}

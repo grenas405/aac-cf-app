@@ -8,27 +8,34 @@ import { pathToFileURL } from 'node:url';
 const OUT = resolve('dist/client');
 const BUNDLE = resolve('node_modules/.tmp/prerender/prerender.js');
 
-const { prerenderSite } = await import(pathToFileURL(BUNDLE).href);
+const { buildWarnings, prerenderSite } = await import(pathToFileURL(BUNDLE).href);
 const template = await readFile(join(OUT, 'index.html'), 'utf8');
 if (!template.includes('<!--app-head-->')) {
   console.error('prerender: dist/client/index.html was already prerendered. Run the full `npm run build`.');
   process.exit(1);
 }
 
-// The estimate form is a lazy chunk. Preload it and the chunks it imports (not the main one, which
-// the page loads anyway), so they download alongside the main script instead of after it.
+// The estimate form and the legal pages are lazy chunks. On their own pages, preload the chunk and
+// the chunks it imports (not the main one, which the page loads anyway), so they download alongside
+// the main script instead of after it.
 const assets = await readdir(join(OUT, 'assets'));
-const wizard = assets.find((name) => /^EstimateWizard-[\w-]+\.js$/.test(name));
-if (!wizard) {
-  console.error('prerender: no EstimateWizard chunk in dist/client/assets');
-  process.exit(1);
-}
 const mainChunk = template.match(/src="\/assets\/([\w-]+\.js)"/)?.[1];
-const wizardCode = await readFile(join(OUT, 'assets', wizard), 'utf8');
-const imported = [...wizardCode.matchAll(/(?:from|import)\s*"\.\/([\w-]+\.js)"/g)].map((match) => match[1]);
-const estimateModules = [wizard, ...new Set(imported)].filter((name) => name !== mainChunk).map((name) => `/assets/${name}`);
+const lazyChunk = async (name) => {
+  const file = assets.find((asset) => new RegExp(`^${name}-[\\w-]+\\.js$`).test(asset));
+  if (!file) {
+    console.error(`prerender: no ${name} chunk in dist/client/assets`);
+    process.exit(1);
+  }
+  const code = await readFile(join(OUT, 'assets', file), 'utf8');
+  const imported = [...code.matchAll(/(?:from|import)\s*"\.\/([\w-]+\.js)"/g)].map((match) => match[1]);
+  return [file, ...new Set(imported)].filter((asset) => asset !== mainChunk).map((asset) => `/assets/${asset}`);
+};
+const estimateModules = await lazyChunk('EstimateWizard');
+const legalModules = await lazyChunk('LegalPage');
 
-const files = prerenderSite(template, { estimateModules });
+for (const warning of buildWarnings()) console.warn(`prerender: warning: ${warning}`);
+
+const files = prerenderSite(template, { estimateModules, legalModules });
 for (const file of files) {
   const target = join(OUT, file.path);
   await mkdir(dirname(target), { recursive: true });

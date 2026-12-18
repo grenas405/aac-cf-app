@@ -1,5 +1,6 @@
 import { isUuid } from '../../shared/admin';
 import type { Language } from '../../shared/appointment';
+import type { LegalDocId } from '../../shared/legal/docs';
 import { normalizePath, pagePath, parsePagePath, pathLanguage, swapPathLanguage, type PublicPage } from '../../shared/pages';
 import { isServiceId, type ServiceId } from '../../shared/services';
 
@@ -7,6 +8,7 @@ export type AppRoute =
   | { readonly name: 'home'; readonly language: Language }
   | { readonly name: 'estimate'; readonly language: Language; readonly service: ServiceId | null }
   | { readonly name: 'service'; readonly language: Language; readonly service: ServiceId }
+  | { readonly name: 'legal'; readonly language: Language; readonly doc: LegalDocId }
   | { readonly name: 'admin' }
   | { readonly name: 'admin_request'; readonly id: string }
   | { readonly name: 'not_found'; readonly language: Language };
@@ -34,6 +36,8 @@ export const parseRoute = (pathname: string, search: string): AppRoute => {
     }
     case 'service':
       return { name: 'service', language, service: page.service };
+    case 'legal':
+      return { name: 'legal', language, doc: page.doc };
   }
 };
 
@@ -50,6 +54,8 @@ export const routePage = (route: AppRoute): PublicPage | null => {
       return { kind: 'estimate' };
     case 'service':
       return { kind: 'service', service: route.service };
+    case 'legal':
+      return { kind: 'legal', doc: route.doc };
     default:
       return null;
   }
@@ -68,6 +74,8 @@ export const alternatePath = (route: AppRoute, pathname: string, language: Langu
 export const homeHref = (language: Language): string => pagePath({ kind: 'home' }, language);
 
 export const serviceHref = (language: Language, service: ServiceId): string => pagePath({ kind: 'service', service }, language);
+
+export const legalHref = (language: Language, doc: LegalDocId): string => pagePath({ kind: 'legal', doc }, language);
 
 export const estimateHref = (language: Language, service?: ServiceId): string => {
   const path = pagePath({ kind: 'estimate' }, language);

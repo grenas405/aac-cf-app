@@ -10,6 +10,8 @@ import type { Language } from '../shared/appointment';
 import { business } from '../shared/business';
 import { LANGUAGES, pagePath, PUBLIC_PAGES } from '../shared/pages';
 import { adminHeadTags, pageHead, renderHeadTags, robotsTxt, sitemapXml, type HeadPage } from '../shared/seo';
+import { LegalPage } from './pages/LegalPage';
+import { LegalPageSlot } from './pages/legalSlot';
 import { Root } from './Root';
 
 export type OutputFile = { readonly path: string; readonly content: string };
@@ -24,7 +26,9 @@ const renderApp = (location: string): { readonly html: string; readonly styles: 
   const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(cache);
   const html = renderToString(
     <CacheProvider value={cache}>
-      <Root location={location} />
+      <LegalPageSlot value={LegalPage}>
+        <Root location={location} />
+      </LegalPageSlot>
     </CacheProvider>,
   );
   return { html, styles: constructStyleTagsFromChunks(extractCriticalToChunks(html)) };
@@ -49,15 +53,23 @@ const fileFor = (path: string): string => (path === '/' ? 'index.html' : `${path
 export type PrerenderOptions = {
   /** Built chunks of the lazy estimate form (/assets/…js), fetched early on the estimate pages. */
   readonly estimateModules: readonly string[];
+  /** Built chunks of the lazy legal page, fetched early on the legal pages. */
+  readonly legalModules: readonly string[];
 };
 
 const renderPage = (template: string, page: HeadPage, language: Language, location: string, options: PrerenderOptions): string => {
   const { html, styles } = renderApp(location);
-  const preloads =
-    page.kind === 'estimate' ? options.estimateModules.map((href) => `\n    <link rel="modulepreload" crossorigin href="${href}" />`).join('') : '';
+  const modules = page.kind === 'estimate' ? options.estimateModules : page.kind === 'legal' ? options.legalModules : [];
+  const preloads = modules.map((href) => `\n    <link rel="modulepreload" crossorigin href="${href}" />`).join('');
   const head = renderHeadTags(pageHead(page, language, business), business) + preloads;
   return fill(template, { language, head, body: html, styles, home: page.kind === 'home' });
 };
+
+/** Problems worth a warning at build time; the build still succeeds. */
+export const buildWarnings = (): readonly string[] =>
+  business.phone || business.email
+    ? []
+    : ['business.phone and business.email are both empty: the privacy policy and accessibility statement can only offer Facebook and the estimate form as ways to reach the business.'];
 
 /** Every file the prerender step writes into dist/client, from the built index.html. */
 export const prerenderSite = (template: string, options: PrerenderOptions): readonly OutputFile[] => {

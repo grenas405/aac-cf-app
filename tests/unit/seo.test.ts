@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { business, type Business } from '../../src/shared/business';
 import { PHOTO_HASHES } from '../../src/shared/imageManifest';
 import { OG_IMAGE_PATH, photoUrl, type PhotoName } from '../../src/shared/images';
-import { LANGUAGES, pagePath, parsePagePath, PUBLIC_PAGES } from '../../src/shared/pages';
+import { isIndexable, LANGUAGES, pagePath, parsePagePath, PUBLIC_PAGES } from '../../src/shared/pages';
+import { LEGAL_DOC_IDS, LEGAL_STATUS } from '../../src/shared/legal/docs';
 import { adminHeadTags, pageHead, renderHeadTags, robotsTxt, sitemapXml, type HeadPage } from '../../src/shared/seo';
 
 const SITE = 'https://example.com';
@@ -99,10 +100,48 @@ describe('pageHead', () => {
   });
 });
 
+describe('legal pages', () => {
+  it('have their own URLs in both languages', () => {
+    expect(pagePath({ kind: 'legal', doc: 'privacy' }, 'en')).toBe('/privacy');
+    expect(pagePath({ kind: 'legal', doc: 'privacy' }, 'es')).toBe('/es/privacidad');
+    expect(pagePath({ kind: 'legal', doc: 'terms' }, 'es')).toBe('/es/terminos');
+    expect(pagePath({ kind: 'legal', doc: 'accessibility' }, 'es')).toBe('/es/accesibilidad');
+    expect(parsePagePath('/accessibility/')).toEqual({ page: { kind: 'legal', doc: 'accessibility' }, language: 'en' });
+    expect(parsePagePath('/es/privacy')).toBeNull();
+    expect(parsePagePath('/privacidad')).toBeNull();
+  });
+
+  it('keep drafts and untranslated pages out of search engines and the sitemap', () => {
+    const draft = { ...LEGAL_STATUS.privacy };
+    const head = pageHead({ kind: 'legal', doc: 'privacy' }, 'en', withSite);
+    expect(head.title).toBe('Privacy Policy | All Around Construction');
+    expect(head.noindex).toBe(draft.en !== 'reviewed');
+    if (draft.en !== 'reviewed') {
+      expect(head.alternates).toEqual([]);
+      expect(sitemapXml(SITE)).not.toContain('/privacy');
+    }
+    if (draft.es !== 'reviewed') expect(sitemapXml(SITE)).not.toContain('/es/privacidad');
+    // A canonical is still fine: it names the page's one URL.
+    expect(head.canonical).toBe(`${SITE}/privacy`);
+  });
+
+  it('list only reviewed languages as alternates once a page is reviewed', () => {
+    expect(isIndexable({ kind: 'home' }, 'es')).toBe(true);
+    for (const doc of LEGAL_DOC_IDS) {
+      for (const language of LANGUAGES) {
+        const head = pageHead({ kind: 'legal', doc }, language, withSite);
+        const hreflangs = head.alternates.map((link) => link.hreflang).filter((tag) => tag !== 'x-default');
+        expect(hreflangs).toEqual(head.noindex ? [] : LANGUAGES.filter((lang) => LEGAL_STATUS[doc][lang] === 'reviewed'));
+      }
+    }
+  });
+});
+
 describe('sitemap and robots.txt', () => {
   it('lists every page in both languages with alternates', () => {
     const xml = sitemapXml(SITE);
-    expect(xml.match(/<url>/g)).toHaveLength(PUBLIC_PAGES.length * LANGUAGES.length);
+    const indexable = PUBLIC_PAGES.flatMap((page) => LANGUAGES.filter((language) => isIndexable(page, language)));
+    expect(xml.match(/<url>/g)).toHaveLength(indexable.length);
     expect(xml).toContain(`<loc>${SITE}/es/servicios/concreto</loc>`);
     expect(xml).toContain(`hreflang="x-default" href="${SITE}/services/concrete"`);
     expect(xml).not.toMatch(/admin|\/api\//);

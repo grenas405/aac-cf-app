@@ -17,6 +17,8 @@ const PAGES = [
   { name: 'estimate', path: '/estimate' },
   // A saved Spanish choice sends this to /es/servicios/azulejo.
   { name: 'service', path: '/services/tile' },
+  // The longest legal page; a saved Spanish choice sends it to the "not translated yet" page.
+  { name: 'privacy', path: '/privacy' },
 ] as const;
 
 for (const theme of THEMES) {

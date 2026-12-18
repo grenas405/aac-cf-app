@@ -1,6 +1,21 @@
 # Plan: privacy policy, terms and conditions, accessibility statement
 
-Status: **planned, nothing built yet.**
+Status: **steps 2 and 3 built for English** (see CHANGES.md): routing, page, footer links, head
+tags and tests, and English drafts of all three documents, shown as drafts and kept out of search
+engines. Not done yet: Spanish text, the manual accessibility audit, attorney review, the
+Review-step consent line, `policy_version`, and data retention.
+
+Decisions made while building:
+- Each document has a status per language in `src/shared/legal/docs.ts`: `not_written`, `draft`
+  or `reviewed`. Only `reviewed` pages are indexed and in the sitemap. A `not_written` page says
+  the translation is coming and links to the other language.
+- `LEGAL_VERSION` (the "last updated" date) is one date for all three documents.
+- The prerender step renders the legal page directly, and the browser loads it lazily
+  (`src/client/pages/legalSlot.ts`): `renderToString` cannot wait for a lazy chunk.
+- The language toggle keeps the `#section` in the URL, so the Spanish text must reuse the English
+  section ids. A unit test checks this once Spanish text exists.
+- The draft retention section does not promise a period: nothing deletes requests yet, so it says
+  one is being chosen.
 
 Three new public pages, in English and Spanish, linked from the footer and from the estimate form:
 

@@ -9,6 +9,7 @@ export const en = {
     serviceTitle: '{name} in Oklahoma City | All Around Construction',
     serviceDescription: '{name} in the Oklahoma City metro. {short} Free estimates. Se habla español.',
     notFoundTitle: 'Page not found | All Around Construction',
+    legalTitle: '{name} | All Around Construction',
   },
   nav: {
     services: 'Services',
@@ -202,6 +203,7 @@ export const en = {
     facebook: 'Find us on Facebook',
     rights: 'All rights reserved.',
     area: 'Serving the Oklahoma City metro area',
+    legal: 'Policies',
   },
   actions: {
     call: 'Call us',
@@ -359,5 +361,31 @@ export const en = {
   notFound: {
     title: 'We could not find that page',
     body: 'Let us take you back home.',
+  },
+  legal: {
+    docs: {
+      privacy: {
+        name: 'Privacy Policy',
+        description: 'What information All Around Construction collects when you ask for an estimate, how we use it, and how to ask us to change or delete it.',
+      },
+      terms: {
+        name: 'Terms and Conditions',
+        description: 'The rules for using the All Around Construction website and asking for a free estimate. Any work is agreed in a separate written contract.',
+      },
+      accessibility: {
+        name: 'Accessibility Statement',
+        description: 'How All Around Construction makes its website easy to use for everyone, what we test, known problems, and how to tell us about a problem.',
+      },
+    },
+    updated: 'Last updated:',
+    contents: 'On this page',
+    draft: 'This page is a draft. We are still reviewing it, and the text may change.',
+    notWritten: 'This page is not available in English yet.',
+    readOther: 'Read it in Spanish',
+    contactPhone: 'Call {phone}',
+    contactWhatsapp: 'WhatsApp {phone}',
+    contactEmail: 'Email {email}',
+    contactFacebook: 'Message us on Facebook',
+    contactForm: 'Use our free estimate form',
   },
 } as const;

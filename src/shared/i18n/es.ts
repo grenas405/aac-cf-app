@@ -13,6 +13,7 @@ export const es: Widen<typeof en> = {
     serviceTitle: '{name} en Oklahoma City | All Around Construction',
     serviceDescription: '{name} en el área de Oklahoma City. {short} Cotización gratis. Se habla español.',
     notFoundTitle: 'Página no encontrada | All Around Construction',
+    legalTitle: '{name} | All Around Construction',
   },
   nav: {
     services: 'Servicios',
@@ -206,6 +207,7 @@ export const es: Widen<typeof en> = {
     facebook: 'Búsquenos en Facebook',
     rights: 'Todos los derechos reservados.',
     area: 'Servimos el área de Oklahoma City',
+    legal: 'Políticas',
   },
   actions: {
     call: 'Llámenos',
@@ -363,5 +365,31 @@ export const es: Widen<typeof en> = {
   notFound: {
     title: 'No encontramos esa página',
     body: 'Lo llevamos de regreso al inicio.',
+  },
+  legal: {
+    docs: {
+      privacy: {
+        name: 'Política de privacidad',
+        description: 'Qué datos recoge All Around Construction cuando usted pide una cotización, cómo los usamos y cómo pedirnos que los cambiemos o los borremos.',
+      },
+      terms: {
+        name: 'Términos y condiciones',
+        description: 'Las reglas para usar el sitio de All Around Construction y pedir una cotización gratis. Todo trabajo se acuerda en un contrato escrito aparte.',
+      },
+      accessibility: {
+        name: 'Declaración de accesibilidad',
+        description: 'Cómo All Around Construction hace que su sitio sea fácil de usar para todos, qué revisamos, los problemas conocidos y cómo avisarnos de un problema.',
+      },
+    },
+    updated: 'Última actualización:',
+    contents: 'En esta página',
+    draft: 'Esta página es un borrador. Todavía la estamos revisando y el texto puede cambiar.',
+    notWritten: 'Esta página todavía no está en español. Estamos preparando la traducción.',
+    readOther: 'Leerla en inglés',
+    contactPhone: 'Llame al {phone}',
+    contactWhatsapp: 'WhatsApp {phone}',
+    contactEmail: 'Escriba a {email}',
+    contactFacebook: 'Escríbanos en Facebook',
+    contactForm: 'Use nuestro formulario de cotización gratis',
   },
 };

@@ -4,6 +4,23 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — legal pages, drafts (docs/plans/legal-pages.md, steps 2 and 3)
+- Privacy policy, terms and conditions and accessibility statement at `/privacy`, `/terms` and
+  `/accessibility`, with Spanish URLs `/es/privacidad`, `/es/terminos` and `/es/accesibilidad`.
+  Linked from the footer on every page.
+- English text is written and marked as a draft on the page. Spanish pages say the translation is
+  on its way and link to the English version.
+- Drafts and untranslated pages are `noindex` and left out of the sitemap; a page is indexed once
+  its status in `src/shared/legal/docs.ts` is `reviewed`.
+- The text is in its own chunk (17 KB before compression), preloaded only on the legal pages and
+  prerendered into their HTML, so the other pages don't download it.
+- The ways to reach the business on these pages come from `business.ts`. While the phone and email
+  are both empty, the build prints a warning, and the pages offer Facebook and the estimate form.
+- Tests: legal URLs, head tags and sitemap rules; content checks (section anchors, placeholders, a
+  contact on every page, and a CSP check that fails if a new third-party script host is allowed
+  without updating the privacy policy); raw-HTML, footer and language-toggle e2e checks; and the
+  privacy page in the axe/visual suite.
+
 ### Added — search-friendly pages (docs/plans/seo.md, phases 1, 2 and 4)
 - Every public page is prerendered to static HTML at build time and hydrated in the browser, so
   search engines, link previews and visitors without JavaScript get the full text.

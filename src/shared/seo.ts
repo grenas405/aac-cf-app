@@ -3,7 +3,7 @@ import type { Business } from './business';
 import { CITY_NAMES } from './cities';
 import { getDictionary, interpolate } from './i18n';
 import { OG_IMAGE_PATH } from './images';
-import { LANGUAGES, pagePath, PUBLIC_PAGES, type PublicPage } from './pages';
+import { isIndexable, LANGUAGES, pagePath, PUBLIC_PAGES, type PublicPage } from './pages';
 import { toE164 } from './phone';
 
 /** Pure: "https://site.com/" + "/es" → "https://site.com/es". */
@@ -77,6 +77,10 @@ const titleAndDescription = (page: HeadPage, language: Language): { title: strin
         description: interpolate(t.meta.serviceDescription, { name: copy.name, short: copy.short }),
       };
     }
+    case 'legal': {
+      const copy = t.legal.docs[page.doc];
+      return { title: interpolate(t.meta.legalTitle, { name: copy.name }), description: copy.description };
+    }
     case 'not_found':
       return { title: t.meta.notFoundTitle, description: t.notFound.body };
   }
@@ -131,12 +135,14 @@ const graphFor = (
 export const pageHead = (page: HeadPage, language: Language, b: Business): PageHead => {
   const text = titleAndDescription(page, language);
   const isPublic = page.kind !== 'not_found';
+  // Draft and untranslated legal pages are public but kept out of the index until they are reviewed.
+  const indexed = isPublic && isIndexable(page, language);
   const canonical = b.siteUrl && isPublic ? absolute(b.siteUrl, pagePath(page, language)) : null;
   const alternates: HeadLink[] =
-    b.siteUrl && isPublic
+    b.siteUrl && indexed
       ? [
-          ...LANGUAGES.map((lang) => ({ hreflang: lang, href: absolute(b.siteUrl ?? '', pagePath(page, lang)) })),
-          { hreflang: 'x-default', href: absolute(b.siteUrl, pagePath(page, 'en')) },
+          ...LANGUAGES.filter((lang) => isIndexable(page, lang)).map((lang) => ({ hreflang: lang, href: absolute(b.siteUrl ?? '', pagePath(page, lang)) })),
+          { hreflang: 'x-default', href: absolute(b.siteUrl, pagePath(page, isIndexable(page, 'en') ? 'en' : language)) },
         ]
       : [];
   return {
@@ -147,7 +153,7 @@ export const pageHead = (page: HeadPage, language: Language, b: Business): PageH
     ogImage: b.siteUrl ? absolute(b.siteUrl, OG_IMAGE_PATH) : null,
     ogLocale: OG_LOCALE[language],
     ogLocaleAlternate: OG_LOCALE[other(language)],
-    noindex: !isPublic,
+    noindex: !indexed,
     jsonLd: isPublic ? graphFor(page, language, b, text, canonical) : null,
   };
 };
@@ -191,13 +197,16 @@ const escapeXml = escapeHtml;
 /** Pure: sitemap.xml listing every public page in both languages, with hreflang alternates. */
 export const sitemapXml = (siteUrl: string): string => {
   const entries = PUBLIC_PAGES.flatMap((page) => {
+    const languages = LANGUAGES.filter((lang) => isIndexable(page, lang));
+    const first = languages[0];
+    if (!first) return [];
     const links = [
-      ...LANGUAGES.map((lang) => ({ hreflang: lang, href: absolute(siteUrl, pagePath(page, lang)) })),
-      { hreflang: 'x-default', href: absolute(siteUrl, pagePath(page, 'en')) },
+      ...languages.map((lang) => ({ hreflang: lang, href: absolute(siteUrl, pagePath(page, lang)) })),
+      { hreflang: 'x-default', href: absolute(siteUrl, pagePath(page, languages.includes('en') ? 'en' : first)) },
     ]
       .map((link) => `    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${escapeXml(link.href)}"/>`)
       .join('\n');
-    return LANGUAGES.map((lang) => `  <url>\n    <loc>${escapeXml(absolute(siteUrl, pagePath(page, lang)))}</loc>\n${links}\n  </url>`);
+    return languages.map((lang) => `  <url>\n    <loc>${escapeXml(absolute(siteUrl, pagePath(page, lang)))}</loc>\n${links}\n  </url>`);
   });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

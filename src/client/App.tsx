@@ -7,6 +7,7 @@ import { SkipLink } from './layout/SkipLink';
 import { SpanishSuggestion } from './layout/SpanishSuggestion';
 import { TopBar } from './layout/TopBar';
 import { HomePage } from './pages/HomePage';
+import { LegalPageOutlet } from './pages/legalSlot';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ServicePage } from './pages/ServicePage';
 import { useLanguage } from './prefs/language';
@@ -41,10 +42,15 @@ export const App = () => {
         {route.name === 'home' ? <HomePage /> : null}
         {route.name === 'service' ? <ServicePage service={route.service} /> : null}
         {route.name === 'estimate' ? <EstimatePage preselect={route.service} /> : null}
+        {route.name === 'legal' ? (
+          <Suspense fallback={<Box sx={{ minHeight: '100vh' }} />}>
+            <LegalPageOutlet doc={route.doc} />
+          </Suspense>
+        ) : null}
         {route.name === 'not_found' ? <NotFoundPage /> : null}
       </Box>
       {route.name === 'estimate' ? null : <Footer />}
-      {isHome || route.name === 'service' ? <MobileActionBar /> : null}
+      {isHome || route.name === 'service' || route.name === 'legal' ? <MobileActionBar /> : null}
       <SpanishSuggestion />
     </>
   );
