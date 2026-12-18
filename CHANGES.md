@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Fixed — photo caching
+- Content-hashed photos (`/images/v/*`) also matched the `/images/*` rule, and Cloudflare joined
+  both `Cache-Control` values into one header with two `max-age`s. Browsers may then use the first
+  (7 days) or treat the photo as expired, instead of caching it for a year. The `/images/v/*` rule
+  now drops the inherited header first. An e2e test checks the cache header of each kind of file.
+
 ### Added — consent line on the estimate form
 - The review step says, above Send, that sending means agreeing to the Terms and the Privacy
   Policy, and that the business will contact the customer only about this request, the way they

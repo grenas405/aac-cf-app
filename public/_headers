@@ -13,7 +13,10 @@
 /images/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+# Content-hashed photos. They also match /images/* above, and Cloudflare joins the values of
+# matching rules, so drop that rule's Cache-Control first ("!") instead of sending both.
 /images/v/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # Owner dashboard: keep it out of search engines without advertising it in robots.txt.

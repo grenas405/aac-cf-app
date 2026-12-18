@@ -76,6 +76,24 @@ test.describe('raw HTML', () => {
     expect(text).toContain('Disallow: /api/');
   });
 
+  test('caches each kind of file once, with one Cache-Control value', async ({ request }, testInfo) => {
+    desktopOnly(testInfo);
+    const html = await (await request.get('/')).text();
+    const script = html.match(/src="(\/assets\/[\w-]+\.js)"/)?.[1];
+    const photo = html.match(/(\/images\/v\/[\w.-]+\.(?:avif|webp|jpg))/)?.[1];
+    expect(script).toBeTruthy();
+    expect(photo).toBeTruthy();
+    const cacheControl = async (path: string): Promise<string | undefined> => (await request.get(path)).headers()['cache-control'];
+    // Fingerprinted files: a year, never revalidated. /images/v/* also matches /images/*, and the
+    // two rules' values must not be joined (two max-age values make browsers ignore one or both).
+    expect(await cacheControl(script ?? '')).toBe('public, max-age=31536000, immutable');
+    expect(await cacheControl(photo ?? '')).toBe('public, max-age=31536000, immutable');
+    // Images with fixed names (logo, icons): a week, refreshed in the background.
+    expect(await cacheControl('/images/logo-160.png')).toBe('public, max-age=604800, stale-while-revalidate=86400');
+    // Pages are checked on every visit, so a deploy shows at once.
+    expect(await cacheControl('/privacy')).toMatch(/max-age=0/);
+  });
+
   test('the owner dashboard stays out of search engines, deep links included', async ({ request }, testInfo) => {
     desktopOnly(testInfo);
     for (const path of ['/admin', '/admin/requests/123e4567-e89b-42d3-a456-426614174000']) {
