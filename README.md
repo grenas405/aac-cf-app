@@ -36,11 +36,11 @@ Also review the marketing copy in `src/shared/i18n/en.ts` and `es.ts` for accura
 **Legal pages** (`/privacy`, `/terms`, `/accessibility`, and `/es/privacidad`, `/es/terminos`,
 `/es/accesibilidad`) are **drafts**. Each shows a draft notice and is kept out of search engines
 until its status in `src/shared/legal/docs.ts` is `reviewed`. Before that: an Oklahoma attorney
-reviews the privacy policy and terms, the Spanish text is written and read by a native speaker, and
-the manual accessibility check is done (see `docs/plans/legal-pages.md`). The text is in
+reviews the privacy policy and terms, a native speaker reads the Spanish text, and the manual
+accessibility check is done (see `docs/plans/legal-pages.md`). The text is in
 `src/shared/legal/content/`. **When a change adds a form field, a third-party script, analytics, an
-email or SMS service, or changes how long data is kept, update the privacy policy and
-`LEGAL_VERSION` in the same change.**
+email or SMS service, or changes how long data is kept, update the privacy policy in both
+languages and `LEGAL_VERSION` in the same change.**
 
 ## Run it locally
 

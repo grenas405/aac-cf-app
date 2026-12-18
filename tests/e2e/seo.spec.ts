@@ -90,9 +90,9 @@ test.describe('raw HTML', () => {
 
 test.describe('legal pages', () => {
   const LEGAL = [
-    { path: '/privacy', es: '/es/privacidad', h1: 'Privacy Policy', h1Es: 'Política de privacidad', text: 'does not use cookies for visitors' },
-    { path: '/terms', es: '/es/terminos', h1: 'Terms and Conditions', h1Es: 'Términos y condiciones', text: 'An estimate is our price' },
-    { path: '/accessibility', es: '/es/accesibilidad', h1: 'Accessibility Statement', h1Es: 'Declaración de accesibilidad', text: 'WCAG' },
+    { path: '/privacy', es: '/es/privacidad', h1: 'Privacy Policy', h1Es: 'Política de privacidad', text: 'does not use cookies for visitors', textEs: 'no usa cookies con los visitantes' },
+    { path: '/terms', es: '/es/terminos', h1: 'Terms and Conditions', h1Es: 'Términos y condiciones', text: 'An estimate is our price', textEs: 'Una cotización es nuestro precio' },
+    { path: '/accessibility', es: '/es/accesibilidad', h1: 'Accessibility Statement', h1Es: 'Declaración de accesibilidad', text: 'WCAG', textEs: 'Pautas de Accesibilidad para el Contenido Web' },
   ] as const;
 
   for (const target of LEGAL) {
@@ -115,8 +115,10 @@ test.describe('legal pages', () => {
       const es = await (await request.get(target.es)).text();
       expect(es).toContain('<html lang="es"');
       expect(decode(es.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1] ?? '')).toBe(target.h1Es);
-      expect(es).toContain('todavía no está en español');
-      expect(es).toContain(`href="${target.path}"`);
+      expect(es).toContain(target.textEs);
+      expect(es).toContain('Esta página es un borrador');
+      expect(es).toContain('<meta name="robots" content="noindex" />');
+      expect(es).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">/i);
     });
   }
 
@@ -138,11 +140,12 @@ test.describe('legal pages', () => {
     await expect(page).toHaveURL(/\/accessibility#the-standard-we-use$/);
     await expect(page.getByRole('heading', { level: 2, name: 'The standard we use' })).toBeInViewport();
     await page.getByRole('button', { name: 'Español' }).click();
-    // The toggle keeps the #section, so Spanish sections reuse the English ids.
-    await expect(page).toHaveURL(/\/es\/accesibilidad(#the-standard-we-use)?$/);
+    // The toggle keeps the #section, and the Spanish text uses the same section ids.
+    await expect(page).toHaveURL(/\/es\/accesibilidad#the-standard-we-use$/);
     await expect(page).toHaveTitle('Declaración de accesibilidad | All Around Construction');
-    await page.getByRole('link', { name: 'Leerla en inglés' }).click();
-    await expect(page).toHaveURL(/\/accessibility$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Las pautas que seguimos' })).toBeVisible();
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/accessibility#the-standard-we-use$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accessibility Statement');
   });
 });

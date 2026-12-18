@@ -25,8 +25,11 @@ describe('legal content', () => {
     }
   });
 
-  it('every English document is written', () => {
-    for (const doc of LEGAL_DOC_IDS) expect(en[doc]).not.toBeNull();
+  it('every document is written in both languages', () => {
+    for (const doc of LEGAL_DOC_IDS) {
+      expect(en[doc]).not.toBeNull();
+      expect(es[doc]).not.toBeNull();
+    }
   });
 
   it('has a valid version date', () => {
@@ -68,9 +71,25 @@ describe('legal content', () => {
   });
 
   it('gives the privacy policy, terms and accessibility statement a way to contact the business', () => {
+    for (const language of ['en', 'es'] as const) {
+      for (const doc of LEGAL_DOC_IDS) {
+        const blocks = CONTENT[language][doc]?.sections.flatMap((section) => section.blocks) ?? [];
+        if (CONTENT[language][doc]) expect(blocks.some((block) => block.kind === 'contact'), `${language} ${doc}`).toBe(true);
+      }
+    }
+  });
+
+  it('has the same shape in both languages: same summary length, same blocks, same list lengths and links', () => {
+    const shape = (doc: LegalDoc) => ({
+      summary: doc.summary.length,
+      sections: doc.sections.map((section) =>
+        section.blocks.map((block) => (block.kind === 'list' ? `list:${block.items.length}` : block.kind === 'link' ? `link:${block.doc}` : block.kind)),
+      ),
+    });
     for (const doc of LEGAL_DOC_IDS) {
-      const blocks = en[doc]?.sections.flatMap((section) => section.blocks) ?? [];
-      expect(blocks.some((block) => block.kind === 'contact'), doc).toBe(true);
+      const english = en[doc];
+      const spanish = es[doc];
+      if (english && spanish) expect(shape(spanish), doc).toEqual(shape(english));
     }
   });
 
@@ -78,6 +97,9 @@ describe('legal content', () => {
     const privacy = strings(en.privacy as LegalDoc).join(' ');
     expect(privacy).toContain('does not use cookies for visitors');
     expect(privacy).toContain('no tracking');
+    const privacyEs = strings(es.privacy as LegalDoc).join(' ');
+    expect(privacyEs).toContain('no usa cookies con los visitantes');
+    expect(privacyEs).toContain('no le sigue la pista');
     // The privacy policy names Cloudflare (Turnstile) as the only outside script. If this fails, a new
     // script, frame or connection host was allowed: update the privacy policy and LEGAL_VERSION too.
     const csp = readFileSync(join(process.cwd(), 'public', '_headers'), 'utf8').match(/Content-Security-Policy: (.*)/)?.[1] ?? '';

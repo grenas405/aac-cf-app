@@ -1,9 +1,9 @@
 # Plan: privacy policy, terms and conditions, accessibility statement
 
-Status: **steps 2 and 3 built for English** (see CHANGES.md): routing, page, footer links, head
-tags and tests, and English drafts of all three documents, shown as drafts and kept out of search
-engines. Not done yet: Spanish text, the manual accessibility audit, attorney review, the
-Review-step consent line, `policy_version`, and data retention.
+Status: **steps 2 and 3 built** (see CHANGES.md): routing, page, footer links, head tags and
+tests, and drafts of all three documents in English and Spanish, shown as drafts and kept out of
+search engines. Not done yet: native-speaker review of the Spanish, the manual accessibility audit,
+attorney review, the Review-step consent line, `policy_version`, and data retention.
 
 Decisions made while building:
 - Each document has a status per language in `src/shared/legal/docs.ts`: `not_written`, `draft`

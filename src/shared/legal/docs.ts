@@ -18,9 +18,9 @@ export type LegalDocId = (typeof LEGAL_DOC_IDS)[number];
 export type LegalStatus = 'not_written' | 'draft' | 'reviewed';
 
 export const LEGAL_STATUS: Readonly<Record<LegalDocId, Readonly<Record<Language, LegalStatus>>>> = {
-  privacy: { en: 'draft', es: 'not_written' },
-  terms: { en: 'draft', es: 'not_written' },
-  accessibility: { en: 'draft', es: 'not_written' },
+  privacy: { en: 'draft', es: 'draft' },
+  terms: { en: 'draft', es: 'draft' },
+  accessibility: { en: 'draft', es: 'draft' },
 };
 
 /**

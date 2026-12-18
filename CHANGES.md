@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — Spanish legal pages, drafts
+- Spanish text for the privacy policy, terms and accessibility statement at `/es/privacidad`,
+  `/es/terminos` and `/es/accesibilidad`, in the site's plain "usted" style. Marked as drafts and
+  `noindex` until a native speaker and the attorney have read them.
+- Same section anchors as the English text, so the EN/ES toggle lands on the same section.
+- A unit test checks that both languages have the same structure (sections, lists, links).
+
 ### Added — legal pages, drafts (docs/plans/legal-pages.md, steps 2 and 3)
 - Privacy policy, terms and conditions and accessibility statement at `/privacy`, `/terms` and
   `/accessibility`, with Spanish URLs `/es/privacidad`, `/es/terminos` and `/es/accesibilidad`.

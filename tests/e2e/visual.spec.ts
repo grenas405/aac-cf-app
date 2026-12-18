@@ -17,7 +17,7 @@ const PAGES = [
   { name: 'estimate', path: '/estimate' },
   // A saved Spanish choice sends this to /es/servicios/azulejo.
   { name: 'service', path: '/services/tile' },
-  // The longest legal page; a saved Spanish choice sends it to the "not translated yet" page.
+  // The longest legal page; a saved Spanish choice sends it to /es/privacidad.
   { name: 'privacy', path: '/privacy' },
 ] as const;
 
