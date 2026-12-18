@@ -328,6 +328,7 @@ export const es: Widen<typeof en> = {
     emailNotSent: 'Correo sin enviar',
     spanish: 'Español',
     received: 'Recibida {date}',
+    policyVersion: 'Términos y política de privacidad mostrados: versión del {date}',
     visit: 'Visita',
     place: 'Lugar',
     phone: 'Teléfono',

@@ -1,5 +1,6 @@
 import type { Appointment } from '../shared/appointment';
 import { business } from '../shared/business';
+import { LEGAL_VERSION } from '../shared/legal/docs';
 import { err, type Result } from '../shared/result';
 import { getAppointment, listAppointments, updateAppointment } from './admin/db';
 import { handleAdmin, type AdminDeps } from './admin/handlers';
@@ -47,7 +48,8 @@ const appointmentDeps = (env: Env): AppointmentDeps => ({
   clientIp: (request) => request.headers.get('CF-Connecting-IP'),
   isRateLimited: (key) => limited(env.LIMITER, key),
   verifyCaptcha: captchaCheck(env.TURNSTILE_SITE_KEY, env.TURNSTILE_SECRET_KEY),
-  save: (id, appointment, createdAtIso) => insertAppointment(env.DB, id, appointment, createdAtIso),
+  // The consent line on the form points to the terms and privacy policy live now.
+  save: (id, appointment, createdAtIso) => insertAppointment(env.DB, id, appointment, createdAtIso, LEGAL_VERSION),
   notify: notifyOwner(env),
   markNotified: (id) => markNotified(env.DB, id),
   log,

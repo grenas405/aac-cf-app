@@ -14,7 +14,7 @@ import { err, ok, type Result } from '../../shared/result';
 import type { DbError } from '../appointments/db';
 
 const COLUMNS = `id, created_at, services, visit_date, time_slot, city, zip, street, name, phone,
-  contact_method, language, notes, notified, status, admin_notes, updated_at`;
+  contact_method, language, notes, notified, status, admin_notes, updated_at, policy_version`;
 
 const LIST_SQL = `SELECT ${COLUMNS} FROM appointments
   WHERE (?1 IS NULL OR status = ?1)

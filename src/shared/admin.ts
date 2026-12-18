@@ -42,6 +42,8 @@ export type AdminAppointment = {
   readonly status: AppointmentStatus;
   readonly adminNotes: string;
   readonly updatedAt: string | null;
+  /** Terms and privacy policy version (YYYY-MM-DD) live when the request arrived; null if unknown. */
+  readonly policyVersion: string | null;
 };
 
 export type StatusCounts = Readonly<Record<AppointmentStatus, number>>;
@@ -102,6 +104,8 @@ const parseServices = (value: unknown): readonly ServiceId[] => {
 };
 
 /** A D1 row (snake_case) → AdminAppointment. Unknown values fall back to safe defaults. */
+const isIsoDay = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 export const rowToAdminAppointment = (row: Readonly<Record<string, unknown>>): AdminAppointment => ({
   id: str(row['id']),
   createdAt: str(row['created_at']),
@@ -120,6 +124,7 @@ export const rowToAdminAppointment = (row: Readonly<Record<string, unknown>>): A
   status: isAppointmentStatus(row['status']) ? row['status'] : 'new',
   adminNotes: str(row['admin_notes']),
   updatedAt: typeof row['updated_at'] === 'string' ? row['updated_at'] : null,
+  policyVersion: isIsoDay(row['policy_version']) ? row['policy_version'] : null,
 });
 
 /** JSON from the API (camelCase) → AdminAppointment, or null when the shape is wrong. */
@@ -143,6 +148,7 @@ export const parseAdminAppointment = (value: unknown): AdminAppointment | null =
     status: value['status'],
     admin_notes: value['adminNotes'],
     updated_at: value['updatedAt'],
+    policy_version: value['policyVersion'],
   });
 };
 

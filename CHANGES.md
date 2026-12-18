@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — policy version on each request
+- Migration `0003_policy_version.sql` adds `policy_version` to `appointments`. Each new request
+  stores `LEGAL_VERSION`, the version of the terms and privacy policy live on the server when it
+  arrived (the server's value, never the browser's). Older requests keep `''` (unknown).
+- The owner dashboard's request page shows "Terms and privacy policy shown: version of …".
+- **Deploy order: run `npm run db:migrate:remote` before `npm run deploy`.** The new code writes
+  this column, so until the migration runs, the form cannot save requests.
+
 ### Fixed — photo caching
 - Content-hashed photos (`/images/v/*`) also matched the `/images/*` rule, and Cloudflare joined
   both `Cache-Control` values into one header with two `max-age`s. Browsers may then use the first

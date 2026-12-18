@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+import { LEGAL_VERSION } from '../../src/shared/legal/docs';
 import { seriousA11yViolations, smallTapTargets } from './helpers';
 
 /** Spanish, phone-sized, start to finish — the path a first-time customer takes. */
@@ -73,9 +74,10 @@ test('a customer can request an estimate in Spanish', async ({ page }, testInfo)
   // The lead is really in D1.
   const out = execFileSync(
     'npx',
-    ['wrangler', 'd1', 'execute', 'aac-appointments', '--local', '--json', '--command', 'SELECT name, services, language, phone FROM appointments ORDER BY created_at DESC LIMIT 5'],
+    ['wrangler', 'd1', 'execute', 'aac-appointments', '--local', '--json', '--command', 'SELECT name, services, language, phone, policy_version FROM appointments ORDER BY created_at DESC LIMIT 5'],
     { encoding: 'utf8' },
   );
   const rows = (JSON.parse(out) as Array<{ results: Array<Record<string, string>> }>)[0]?.results ?? [];
-  expect(rows.find((row) => row['name'] === name)).toMatchObject({ services: 'paint,tile', language: 'es', phone: '4055550123' });
+  // policy_version: the terms and privacy policy linked from the consent line when it was sent.
+  expect(rows.find((row) => row['name'] === name)).toMatchObject({ services: 'paint,tile', language: 'es', phone: '4055550123', policy_version: LEGAL_VERSION });
 });

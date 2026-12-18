@@ -78,6 +78,11 @@ The first run needs the browser: `npx playwright install chromium`.
 
 1. **Database**: `npx wrangler d1 create aac-appointments`, put the printed `database_id` into
    `wrangler.jsonc`, then run `npm run db:migrate:remote`.
+
+   **On every later deploy, run `npm run db:migrate:remote` before `npm run deploy`.** Migrations
+   only add columns, so the running site keeps working while they run, but new code that writes a
+   new column fails until the column exists. For example, after `0003_policy_version.sql`, the
+   estimate form cannot save requests until that migration has run.
 2. **Turnstile** (bot check on the estimate form). **Currently switched off**: with no
    `TURNSTILE_SITE_KEY`, the form sends without a check; the rate limit and honeypot still apply.
    To switch it on:

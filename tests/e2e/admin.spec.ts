@@ -12,8 +12,8 @@ const adminPassword = (): string | null => {
 };
 
 const insertRequest = (id: string, name: string): void => {
-  const sql = `INSERT INTO appointments (id, created_at, services, visit_date, time_slot, city, zip, street, name, phone, contact_method, language, notes, notified)
-    VALUES ('${id}', '${new Date().toISOString()}', 'concrete,paint', '2026-12-18', 'morning', 'edmond', '73013', '', '${name}', '4055550199', 'text', 'en', 'Back patio', 0)`;
+  const sql = `INSERT INTO appointments (id, created_at, services, visit_date, time_slot, city, zip, street, name, phone, contact_method, language, notes, notified, policy_version)
+    VALUES ('${id}', '${new Date().toISOString()}', 'concrete,paint', '2026-12-18', 'morning', 'edmond', '73013', '', '${name}', '4055550199', 'text', 'en', 'Back patio', 0, '2026-12-18')`;
   execFileSync('npx', ['wrangler', 'd1', 'execute', 'aac-appointments', '--local', '--command', sql], { encoding: 'utf8' });
 };
 
@@ -58,6 +58,7 @@ test('the owner can log in, work a request and log out', async ({ page, context 
   // Detail: change status and save notes; both survive a reload.
   await card.getByRole('link', { name }).click();
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+  await expect(page.getByText('Terms and privacy policy shown: version of December 18, 2026')).toBeVisible();
   await page.getByRole('button', { name: 'Contacted' }).click();
   await expect(page.getByRole('button', { name: 'Contacted' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Private notes').fill('Called, coming Friday');

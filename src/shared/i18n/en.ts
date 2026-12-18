@@ -324,6 +324,7 @@ export const en = {
     emailNotSent: 'Email not sent',
     spanish: 'Spanish',
     received: 'Received {date}',
+    policyVersion: 'Terms and privacy policy shown: version of {date}',
     visit: 'Visit',
     place: 'Place',
     phone: 'Phone',

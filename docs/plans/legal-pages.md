@@ -3,7 +3,7 @@
 Status: **steps 2 and 3 built** (see CHANGES.md): routing, page, footer links, head tags and
 tests, and drafts of all three documents in English and Spanish, shown as drafts and kept out of
 search engines. Not done yet: native-speaker review of the Spanish, the manual accessibility audit,
-attorney review, `policy_version`, and data retention.
+attorney review and data retention. `policy_version` is built (migration `0003`).
 
 The Review-step consent line is built. It went in before the attorney review, at the owner's
 request; its wording should be part of that review.
@@ -19,6 +19,10 @@ Decisions made while building:
   section ids. A unit test checks this once Spanish text exists.
 - The consent line's links open in a new tab and say so. The wizard keeps its answers in
   `sessionStorage` but always reopens at step 1, so a same-tab link would lose the customer's place.
+- `policy_version` stores the server's `LEGAL_VERSION` when the request arrives, not a value sent
+  by the browser. A visitor who kept the form open across a deploy that changed the text would be
+  recorded with the new version; that window is short and rare, and the browser's value could not
+  be trusted.
 - The draft retention section does not promise a period: nothing deletes requests yet, so it says
   one is being chosen.
 

@@ -14,6 +14,7 @@ import MapIcon from '@mui/icons-material/MapRounded';
 import Send from '@mui/icons-material/SendRounded';
 import { useState, type ReactNode } from 'react';
 import { ADMIN_NOTES_MAX, APPOINTMENT_STATUSES, type AdminAppointment, type AppointmentStatus } from '../../shared/admin';
+import { formatDay } from '../../shared/dates';
 import { formatNational, toE164 } from '../../shared/phone';
 import { interpolate } from '../../shared/i18n';
 import type { Result } from '../../shared/result';
@@ -128,9 +129,18 @@ const Details = ({
       <Field label={t.admin.customerNotes}>
         <Typography sx={{ whiteSpace: 'pre-wrap', fontSize: 'inherit' }}>{appointment.notes || t.admin.none}</Typography>
       </Field>
-      <Typography sx={{ color: 'text.secondary', fontSize: '1rem' }}>
-        {interpolate(t.admin.received, { date: receivedLabel(locale, appointment.createdAt) })}
-      </Typography>
+      <Box sx={{ color: 'text.secondary', fontSize: '1rem' }}>
+        <Typography sx={{ fontSize: 'inherit' }}>
+          {interpolate(t.admin.received, { date: receivedLabel(locale, appointment.createdAt) })}
+        </Typography>
+        {appointment.policyVersion ? (
+          <Typography sx={{ fontSize: 'inherit', mt: 0.5 }}>
+            {interpolate(t.admin.policyVersion, {
+              date: formatDay(appointment.policyVersion, locale, { year: 'numeric', month: 'long', day: 'numeric' }),
+            })}
+          </Typography>
+        ) : null}
+      </Box>
 
       <Divider />
 

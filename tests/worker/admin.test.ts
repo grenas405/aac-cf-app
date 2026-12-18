@@ -37,6 +37,7 @@ const sample: AdminAppointment = {
   status: 'new',
   adminNotes: '',
   updatedAt: null,
+  policyVersion: '2026-12-18',
 };
 
 const page: AdminPage = { items: [sample], counts: { ...emptyCounts(), new: 1 }, unsent: 1, next: null };

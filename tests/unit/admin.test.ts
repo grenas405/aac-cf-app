@@ -31,6 +31,7 @@ const row = {
   status: 'scheduled',
   admin_notes: 'Gate code 1234',
   updated_at: null,
+  policy_version: '2026-12-18',
 };
 
 describe('admin shared rules', () => {
@@ -43,6 +44,13 @@ describe('admin shared rules', () => {
       city: 'other',
       timeSlot: 'any',
     });
+  });
+
+  it('reads the policy version, and treats older requests (empty) or junk as unknown', () => {
+    expect(rowToAdminAppointment(row).policyVersion).toBe('2026-12-18');
+    expect(rowToAdminAppointment({ ...row, policy_version: '' }).policyVersion).toBeNull();
+    expect(rowToAdminAppointment({ ...row, policy_version: undefined }).policyVersion).toBeNull();
+    expect(rowToAdminAppointment({ ...row, policy_version: '<b>x</b>' }).policyVersion).toBeNull();
   });
 
   it('round-trips through JSON and rejects bad shapes', () => {

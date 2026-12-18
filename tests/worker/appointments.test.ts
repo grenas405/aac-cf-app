@@ -6,6 +6,7 @@ import {
   MAX_BODY_BYTES,
   type AppointmentDeps,
 } from '../../src/worker/appointments/handler';
+import { appointmentRow } from '../../src/worker/appointments/db';
 import { buildRawEmail, headerSafe } from '../../src/worker/mime';
 import { matchRoute } from '../../src/worker/router';
 import { captchaCheck, verifyTurnstile } from '../../src/worker/turnstile';
@@ -207,5 +208,27 @@ describe('Turnstile on/off switch', () => {
   it('checks every request when a site key is set, and fails closed without a token', async () => {
     expect(await captchaCheck('site', 'secret', passing)('token', null)).toEqual(ok(true));
     expect(await captchaCheck('site', undefined, passing)('', null)).toEqual(err('captcha_failed'));
+  });
+});
+
+describe('appointmentRow', () => {
+  it('binds the policy version last, after the 13 request values', () => {
+    const appointment: Appointment = {
+      services: ['paint', 'tile'],
+      date: '2026-12-18',
+      timeSlot: 'any',
+      city: 'okc',
+      zip: '73102',
+      street: '',
+      name: 'María López',
+      phone: '4055550123',
+      contactMethod: 'call',
+      language: 'es',
+      notes: '',
+    };
+    const values = appointmentRow('id-1', appointment, '2026-12-16T18:00:00.000Z', '2026-12-18');
+    expect(values).toHaveLength(14);
+    expect(values[2]).toBe('paint,tile');
+    expect(values[13]).toBe('2026-12-18');
   });
 });
