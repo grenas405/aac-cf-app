@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Changed — README deploy section
+- Describes how the site really deploys: Cloudflare Workers Builds deploys every push to `main`,
+  applying D1 migrations before `wrangler deploy`. Adds the rules that follow: `main` is live,
+  migrations must only add things, and an applied migration is never edited.
+
 ### Added — guards for the policy version
 - `tests/unit/legal-version.test.ts` keeps a fingerprint of every published version of the legal
   text (both languages of all three documents, plus the consent line). It fails if the text

@@ -78,14 +78,41 @@ The first run needs the browser: `npx playwright install chromium`.
 
 ## Deploy (Cloudflare)
 
-1. **Database**: `npx wrangler d1 create aac-appointments`, put the printed `database_id` into
-   `wrangler.jsonc`, then run `npm run db:migrate:remote`.
+### How it deploys: every push to `main` goes live
 
-   **On every later deploy, run `npm run db:migrate:remote` before `npm run deploy`.** Migrations
-   only add columns, so the running site keeps working while they run, but new code that writes a
-   new column fails until the column exists. (For `0003_policy_version.sql` there is a safety net:
-   requests are still saved, without the policy version, and the Worker logs
-   `policy_version_column_missing` until the migration runs.)
+Cloudflare **Workers Builds** is connected to this GitHub repository (the `aac-cf-app` Worker →
+**Settings** → **Build configuration**). On every push to `main` it runs:
+
+| Step | Command |
+| --- | --- |
+| Build | `npm run build` |
+| Deploy | `npx wrangler d1 migrations apply aac-appointments --remote && npx wrangler deploy` |
+
+What that means:
+
+- **`main` is the live site.** Anything pushed to `main` is public about a minute later. Run
+  `npm run check` and `npm run test:e2e` before pushing.
+- **Database migrations run first, on their own.** Only migrations that have not run yet are
+  applied. Because of `&&`, if a migration fails, the deploy is skipped and the site keeps running
+  the previous version; the build log in the Worker's dashboard shows why. Pushes to other branches
+  do not run the migrations.
+- **Migrations must only add things** (new tables, or new columns with a default). They run while
+  the previous version of the code is still answering visitors, so renaming or removing a column
+  would break the live site until the deploy finishes. To rename or remove one: add the new column,
+  deploy code that uses it, and remove the old one in a later migration.
+- **Never edit a migration that has already run.** Wrangler records migrations by file name and
+  will not run a changed file again. Add a new numbered file instead.
+
+To deploy by hand instead (for example, if builds are switched off), run the same two steps:
+`npm run db:migrate:remote && npm run deploy`. Code that needs a migration must never go live before
+it. (For `0003_policy_version.sql` there is a safety net: requests are still saved, without the
+policy version, and the Worker logs `policy_version_column_missing` until the migration runs.)
+
+### First-time setup
+
+1. **Database**: `npx wrangler d1 create aac-appointments`, put the printed `database_id` into
+   `wrangler.jsonc`, then run `npm run db:migrate:remote`. After this, the deploy command keeps the
+   database up to date.
 2. **Turnstile** (bot check on the estimate form). **Currently switched off**: with no
    `TURNSTILE_SITE_KEY`, the form sends without a check; the rate limit and honeypot still apply.
    To switch it on:
@@ -129,7 +156,8 @@ The first run needs the browser: `npx playwright install chromium`.
    example, forwarding `info@<your-domain>` to Gmail); the Worker does not need it. If your domain
    already gets its mail from another provider, skip it, because it replaces that provider's MX
    records.
-4. `npm run deploy`
+4. **Deploy**: connect the repository in the Worker's **Settings** → **Build configuration**, with the build and
+   deploy commands above, and push to `main`. (By hand: `npm run db:migrate:remote && npm run deploy`.)
 5. **Owner dashboard** (Cloudflare dashboard). It stays switched off until its password is set.
    1. Open the **aac-cf-app** Worker, then **Settings** → **Variables and Secrets** → **Add**.
    2. **Type**: **Secret** (not Text). **Variable name**: `ADMIN_PASSWORD`. **Value**: a password of
@@ -137,12 +165,11 @@ The first run needs the browser: `npx playwright install chromium`.
       picks it up right away.
 
       Use **Secret**, not **Text**: a Text variable is shown in the dashboard, and the next
-      `npm run deploy` removes it because it is not in `wrangler.jsonc`.
+      deploy removes it because it is not in `wrangler.jsonc`.
    3. Open `https://<your-domain>/admin` and log in.
 
    To log out every device (for example, after losing a phone), change the secret's value.
-   The database changes the dashboard needs are part of `npm run db:migrate:remote` (step 1); on a
-   database created before the dashboard existed, run it again.
+   The database changes the dashboard needs are migrations, applied by the deploy command.
 
 After deploying, submit a test estimate. Leads are always saved in D1 first. If an email fails,
 the request is not lost: it stays with `notified = 0`, and the **Logs** tab of the `aac-cf-app` Worker in
