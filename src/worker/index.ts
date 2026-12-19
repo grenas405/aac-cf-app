@@ -1,7 +1,7 @@
 import type { Appointment } from '../shared/appointment';
 import { business } from '../shared/business';
 import { LEGAL_VERSION } from '../shared/legal/docs';
-import { err, type Result } from '../shared/result';
+import { err, ok, type Result } from '../shared/result';
 import { getAppointment, listAppointments, updateAppointment } from './admin/db';
 import { handleAdmin, type AdminDeps } from './admin/handlers';
 import { insertAppointment, markNotified } from './appointments/db';
@@ -49,7 +49,13 @@ const appointmentDeps = (env: Env): AppointmentDeps => ({
   isRateLimited: (key) => limited(env.LIMITER, key),
   verifyCaptcha: captchaCheck(env.TURNSTILE_SITE_KEY, env.TURNSTILE_SECRET_KEY),
   // The consent line on the form points to the terms and privacy policy live now.
-  save: (id, appointment, createdAtIso) => insertAppointment(env.DB, id, appointment, createdAtIso, LEGAL_VERSION),
+  save: async (id, appointment, createdAtIso) => {
+    const saved = await insertAppointment(env.DB, id, appointment, createdAtIso, LEGAL_VERSION);
+    if (!saved.ok) return saved;
+    // Saved, but the database is missing migration 0003: run `npm run db:migrate:remote`.
+    if (saved.value === 'saved_without_version') log('policy_version_column_missing', { id });
+    return ok(undefined);
+  },
   notify: notifyOwner(env),
   markNotified: (id) => markNotified(env.DB, id),
   log,

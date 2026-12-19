@@ -24,8 +24,10 @@ export const LEGAL_STATUS: Readonly<Record<LegalDocId, Readonly<Record<Language,
 };
 
 /**
- * The date the legal text last changed (YYYY-MM-DD), shown as "Last updated" on every legal page.
- * Change it in the same commit as any change to the text.
+ * The date the legal text last changed (YYYY-MM-DD), shown as "Last updated" on every legal page
+ * and stored with each request (appointments.policy_version). Change it in the same commit as any
+ * change to the documents or the form's consent line; tests/unit/legal-version.test.ts fails until
+ * you do, and keeps the list of every published version.
  */
 export const LEGAL_VERSION = '2026-12-18';
 

@@ -6,7 +6,7 @@ import {
   MAX_BODY_BYTES,
   type AppointmentDeps,
 } from '../../src/worker/appointments/handler';
-import { appointmentRow } from '../../src/worker/appointments/db';
+import { appointmentRow, insertAppointment } from '../../src/worker/appointments/db';
 import { buildRawEmail, headerSafe } from '../../src/worker/mime';
 import { matchRoute } from '../../src/worker/router';
 import { captchaCheck, verifyTurnstile } from '../../src/worker/turnstile';
@@ -230,5 +230,65 @@ describe('appointmentRow', () => {
     expect(values).toHaveLength(14);
     expect(values[2]).toBe('paint,tile');
     expect(values[13]).toBe('2026-12-18');
+  });
+});
+
+describe('insertAppointment', () => {
+  const appointment: Appointment = {
+    services: ['paint'],
+    date: '2026-12-18',
+    timeSlot: 'any',
+    city: 'okc',
+    zip: '73102',
+    street: '',
+    name: 'María López',
+    phone: '4055550123',
+    contactMethod: 'call',
+    language: 'es',
+    notes: '',
+  };
+
+  /** A stand-in for D1: each run() takes the next outcome (an Error to throw, or nothing). */
+  const fakeDb = (outcomes: Array<Error | null>) => {
+    const runs: Array<{ sql: string; values: unknown[] }> = [];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (...values: unknown[]) => ({
+          run: async () => {
+            runs.push({ sql, values });
+            const outcome = outcomes.shift();
+            if (outcome) throw outcome;
+            return { success: true };
+          },
+        }),
+      }),
+    } as unknown as D1Database;
+    return { db, runs };
+  };
+  const missingColumn = new Error('D1_ERROR: table appointments has no column named policy_version: SQLITE_ERROR');
+
+  it('stores the policy version', async () => {
+    const { db, runs } = fakeDb([null]);
+    expect(await insertAppointment(db, 'id-1', appointment, '2026-12-16T18:00:00.000Z', '2026-12-18')).toEqual(ok('saved'));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]?.sql).toContain('policy_version');
+    expect(runs[0]?.values.at(-1)).toBe('2026-12-18');
+  });
+
+  it('still saves the request when migration 0003 has not run, without the version', async () => {
+    const { db, runs } = fakeDb([missingColumn, null]);
+    expect(await insertAppointment(db, 'id-1', appointment, '2026-12-16T18:00:00.000Z', '2026-12-18')).toEqual(ok('saved_without_version'));
+    expect(runs).toHaveLength(2);
+    expect(runs[1]?.sql).not.toContain('policy_version');
+    expect(runs[1]?.values).toHaveLength(13);
+    expect(runs[1]?.values[0]).toBe('id-1');
+  });
+
+  it('does not retry other errors, and reports a failed retry', async () => {
+    const other = fakeDb([new Error('D1_ERROR: database is locked')]);
+    expect(await insertAppointment(other.db, 'id-1', appointment, 'now', '2026-12-18')).toEqual(err('db_error'));
+    expect(other.runs).toHaveLength(1);
+    const retryFails = fakeDb([missingColumn, new Error('D1_ERROR: network')]);
+    expect(await insertAppointment(retryFails.db, 'id-1', appointment, 'now', '2026-12-18')).toEqual(err('db_error'));
   });
 });

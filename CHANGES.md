@@ -4,13 +4,22 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — guards for the policy version
+- `tests/unit/legal-version.test.ts` keeps a fingerprint of every published version of the legal
+  text (both languages of all three documents, plus the consent line). It fails if the text
+  changes without a new `LEGAL_VERSION`, and prints the line to add. So a version date always
+  means one exact text.
+- If the code is deployed before migration `0003` has run, a request is still saved, without the
+  policy version, instead of failing. The Worker logs `policy_version_column_missing` so the
+  missed migration shows up in the Logs tab. The deploy order (migrate, then deploy) still applies.
+
 ### Added — policy version on each request
 - Migration `0003_policy_version.sql` adds `policy_version` to `appointments`. Each new request
   stores `LEGAL_VERSION`, the version of the terms and privacy policy live on the server when it
   arrived (the server's value, never the browser's). Older requests keep `''` (unknown).
 - The owner dashboard's request page shows "Terms and privacy policy shown: version of …".
-- **Deploy order: run `npm run db:migrate:remote` before `npm run deploy`.** The new code writes
-  this column, so until the migration runs, the form cannot save requests.
+- **Deploy order: run `npm run db:migrate:remote` before `npm run deploy`.** Until the migration
+  runs, requests are saved without the policy version (see "guards for the policy version").
 
 ### Fixed — photo caching
 - Content-hashed photos (`/images/v/*`) also matched the `/images/*` rule, and Cloudflare joined

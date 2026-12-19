@@ -40,7 +40,9 @@ reviews the privacy policy and terms, a native speaker reads the Spanish text, a
 accessibility check is done (see `docs/plans/legal-pages.md`). The text is in
 `src/shared/legal/content/`. **When a change adds a form field, a third-party script, analytics, an
 email or SMS service, or changes how long data is kept, update the privacy policy in both
-languages and `LEGAL_VERSION` in the same change.**
+languages and `LEGAL_VERSION` in the same change.** Any change to the legal text or the form's
+consent line also needs a new `LEGAL_VERSION`: `tests/unit/legal-version.test.ts` fails until it
+has one, and prints the line to add to its version history.
 
 ## Run it locally
 
@@ -81,8 +83,9 @@ The first run needs the browser: `npx playwright install chromium`.
 
    **On every later deploy, run `npm run db:migrate:remote` before `npm run deploy`.** Migrations
    only add columns, so the running site keeps working while they run, but new code that writes a
-   new column fails until the column exists. For example, after `0003_policy_version.sql`, the
-   estimate form cannot save requests until that migration has run.
+   new column fails until the column exists. (For `0003_policy_version.sql` there is a safety net:
+   requests are still saved, without the policy version, and the Worker logs
+   `policy_version_column_missing` until the migration runs.)
 2. **Turnstile** (bot check on the estimate form). **Currently switched off**: with no
    `TURNSTILE_SITE_KEY`, the form sends without a check; the rate limit and honeypot still apply.
    To switch it on:
