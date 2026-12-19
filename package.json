@@ -26,6 +26,7 @@
     "@fontsource/barlow-condensed": "^5.3.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
+    "animejs": "^5.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

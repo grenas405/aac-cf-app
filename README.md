@@ -230,6 +230,8 @@ src/client/   React + MUI app
   layout/   theme/   prefs/   routing/   Root.tsx (whole app)   ssr.ts (prerender helpers)
   prerender.tsx    build-time entry that renders every public page to HTML
   admin/           owner dashboard at /admin (separate chunk, loaded only there)
+  estimate/success/  "request sent" cartoon: SVG + anime.js (separate chunk, fetched on the
+                   review step); timings in storyboard.ts (see docs/plans/success-animation.md)
 scripts/      prerender.mjs (writes the HTML files)   optimize-images.mjs
 migrations/   D1 schema       public/_headers   security headers (CSP, HSTS, …)
 tests/unit, tests/worker (Vitest)   tests/e2e (Playwright)

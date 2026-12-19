@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. Newest first.
 
 ## Unreleased
 
+### Added — "request sent" cartoon
+- After a customer sends the estimate form, a short cartoon plays above the thank-you text: the
+  company truck, logo on the side, drives up; a worker hops out, paints the wall of a house,
+  gives a thumbs up; and a check mark draws itself. About 4.6 seconds, then it stays still.
+- Drawn as SVG in code and animated with anime.js (new dependency, MIT). It is its own download
+  (about 23 KB gzipped), fetched on the review step, so it is ready by Send and no other page
+  loads it. If it cannot load, the old check icon shows.
+- The thank-you heading and text show at once and get focus, as before. The cartoon is hidden
+  from screen readers; with "reduce motion" on, it shows its last frame without moving.
+
 ### Changed — README deploy section
 - Describes how the site really deploys: Cloudflare Workers Builds deploys every push to `main`,
   applying D1 migrations before `wrangler deploy`. Adds the rules that follow: `main` is live,

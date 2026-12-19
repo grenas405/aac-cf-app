@@ -2,14 +2,15 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import CheckCircle from '@mui/icons-material/CheckCircleRounded';
 import Home from '@mui/icons-material/HomeRounded';
 import Phone from '@mui/icons-material/PhoneRounded';
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { phoneLabel, telHref } from '../contact';
 import { useLanguage } from '../prefs/language';
 import { linkHandler } from '../routing/navigation';
 import { homeHref } from '../routing/routes';
+import { LazySuccessScene } from './success/loadScene';
+import { SuccessIcon } from './success/SuccessIcon';
 
 export const SuccessView = () => {
   const { t, language } = useLanguage();
@@ -19,9 +20,15 @@ export const SuccessView = () => {
     heading.current?.focus();
   }, []);
   return (
-    <Box sx={{ textAlign: 'center', py: { xs: 6, md: 10 } }} role="status">
-      <CheckCircle aria-hidden="true" sx={{ fontSize: 120, color: 'success.main' }} />
-      <Typography ref={heading} tabIndex={-1} variant="h2" component="h1" sx={{ mt: 2, outline: 'none' }}>
+    <Box sx={{ textAlign: 'center', py: { xs: 4, md: 7 } }} role="status">
+      {/* The cartoon is decoration: the heading and text below say everything, and show at once. The
+          box keeps its shape while the cartoon loads, so nothing on the page moves. */}
+      <Box data-testid="success-scene" aria-hidden="true" sx={{ width: '100%', maxWidth: 560, aspectRatio: '16 / 9', mx: 'auto' }}>
+        <Suspense fallback={<SuccessIcon />}>
+          <LazySuccessScene />
+        </Suspense>
+      </Box>
+      <Typography ref={heading} tabIndex={-1} variant="h2" component="h1" sx={{ mt: 3, outline: 'none' }}>
         {t.wizard.success.title}
       </Typography>
       <Typography sx={{ mt: 2, fontSize: '1.35rem', color: 'text.secondary', maxWidth: '36ch', mx: 'auto' }}>

@@ -22,6 +22,7 @@ import { ReviewStep } from './steps/ReviewStep';
 import { ServiceStep } from './steps/ServiceStep';
 import { WhenStep } from './steps/WhenStep';
 import { WhereStep } from './steps/WhereStep';
+import { loadSuccessScene } from './success/loadScene';
 import { postAppointment } from './submit';
 import { SuccessView } from './SuccessView';
 import { useTurnstile } from './useTurnstile';
@@ -106,6 +107,11 @@ export const EstimateWizard = ({ preselect }: { readonly preselect: ServiceId | 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [state.step, state.status]);
+
+  // Start downloading the "request sent" cartoon on the review step, so it is ready after Send.
+  useEffect(() => {
+    if (isReview) void loadSuccessScene();
+  }, [isReview]);
 
   const setField = (field: TextField) => (value: string) => dispatch({ type: 'set', field, value });
 

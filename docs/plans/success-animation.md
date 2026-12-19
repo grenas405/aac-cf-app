@@ -1,6 +1,21 @@
 # Plan: an animated "request sent" scene
 
-Status: **planned, nothing built yet.**
+Status: **version 1 built** (2D, painting job, drawn in code). Code in
+`src/client/estimate/success/`. Still open: final artwork from a designer (optional), checking it
+by eye on a real low-end phone, and version 2 (a job per service).
+
+What changed from the plan while building it:
+
+- No error boundary: this project's lint rules forbid classes, and React error boundaries must be
+  classes. Instead the chunk loader catches a failed download and shows the check icon
+  (`loadScene.ts`), and the scene catches any anime.js error and keeps its final picture.
+- `useLayoutEffect` instead of `useEffect`, so the first frame painted is the start of the
+  animation, not a flash of the final picture.
+- Parts turn around their own pivot points with nested `translate` groups (the `Pivot`
+  component) instead of CSS `transform-box`.
+- The logo sits on the side of a box truck, larger than a door would allow.
+- The door opens 1.1 – 1.3 s, so the worker never hops out through a half-open door (the
+  storyboard test caught that).
 
 When a customer sends the estimate form, the success screen today shows a green check icon, a
 heading and two buttons (`src/client/estimate/SuccessView.tsx`). This plan replaces the icon with a
